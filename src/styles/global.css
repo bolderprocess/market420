@@ -80,12 +80,12 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--text);
-  outline-offset: 3px;
+  outline: none;
+  outline: none;
 }
 
 .on-block :focus-visible {
-  outline-color: var(--on-block);
+  outline: none;
 }
 
 /* Grano de risografía — estático, sin costo de animación */
@@ -264,7 +264,7 @@ body {
   padding: 22px 22px 22px 26px;
   background: var(--block);
   color: var(--on-block);
-  border-left: 3px dashed var(--text);
+  border: none;
 }
 .ticket-glare {
   position: absolute;
@@ -289,8 +289,8 @@ body {
   .ticket-stub {
     grid-template-columns: auto 1fr;
     align-content: center;
-    border-left: 0;
-    border-top: 3px dashed var(--text);
+    border: none;
+    border: none;
     padding: 18px 24px;
   }
   .ticket-stub .barcode {
@@ -309,9 +309,9 @@ body {
   font-size: 16px; /* evita el zoom de iOS */
   color: var(--text);
   background: var(--field);
-  border: 3px solid var(--text);
-  border-radius: 0;
-  box-shadow: 4px 4px 0 var(--text);
+  border: none;
+  border: none;
+  box-shadow: none;
   transition: box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
 .ticket-input::placeholder {
@@ -320,10 +320,10 @@ body {
 .ticket-input:focus-visible {
   outline: none;
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--text);
+  box-shadow: none;
 }
 .ticket-input[aria-invalid="true"] {
-  border-style: dashed;
+  border: none;
 }
 .ticket-input:disabled {
   opacity: 0.7;
@@ -341,7 +341,7 @@ body {
   text-transform: uppercase;
   background: var(--text);
   color: var(--paper);
-  border: 3px solid var(--text);
+  border: none;
   cursor: pointer;
   user-select: none;
 }
@@ -366,9 +366,9 @@ body {
 .spinner {
   width: 16px;
   height: 16px;
-  border: 3px solid currentColor;
+  border: none;
   border-right-color: transparent;
-  border-radius: 999px;
+  border: none;
   animation: spin 520ms linear infinite;
 }
 @keyframes spin {
@@ -396,8 +396,8 @@ body {
   place-items: center;
   width: 128px;
   height: 128px;
-  border: 4px double var(--ink);
-  border-radius: 999px;
+  border: none;
+  border: none;
   color: var(--ink);
   text-align: center;
   pointer-events: none;
@@ -419,7 +419,7 @@ body {
 :root:not([data-theme]) .stamp {
   mix-blend-mode: normal;
   color: var(--text);
-  border-color: var(--text);
+  border: none;
 }
 @media (max-width: 480px) {
   .stamp {
