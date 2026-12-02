@@ -11,10 +11,36 @@ const json = (data: unknown, status = 200) =>
     headers: { "Content-Type": "application/json; charset=utf-8" },
   });
 
+function extractCode(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    if (/^https?:\/\//i.test(trimmed)) {
+      const u = new URL(trimmed);
+      const q = u.searchParams.get("code") ?? u.searchParams.get("CODE");
+      if (q) return q.trim().toUpperCase();
+    }
+  } catch {}
+  const match = trimmed.toUpperCase().match(/M420-[A-Z0-9]{4,8}/);
+  return match ? match[0] : trimmed.toUpperCase();
+}
+
+async function getStats(supabaseUrl: string, supabaseKey: string) {
+  const res = await fetch(`${supabaseUrl}/rest/v1/tickets?select=status`, {
+    headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  if (!Array.isArray(rows)) return null;
+  const total = rows.length;
+  const used = rows.filter((r) => r.status === "used").length;
+  return { total, used, pending: total - used };
+}
+
 export const POST: APIRoute = async ({ request }) => {
   const body = await request.json().catch(() => ({}));
   const pin = String(body.pin ?? "").trim();
-  const rawCode = String(body.code ?? "").trim().toUpperCase();
+  const cleanCode = extractCode(String(body.code ?? ""));
   const action = String(body.action ?? "checkin");
 
   const staffPin = env("STAFF_PIN");
@@ -25,20 +51,21 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, error: "PIN de staff incorrecto." }, 401);
   }
 
-  if (action === "auth") {
-    return json({ ok: true });
-  }
-
-  if (!rawCode) {
-    return json({ ok: false, error: "Ingresa o escanea un código." }, 400);
-  }
-
   if (!supabaseUrl || !supabaseKey) {
     return json({ ok: false, error: "Falta configurar Supabase." }, 500);
   }
 
+  if (action === "auth" || action === "stats") {
+    const stats = await getStats(supabaseUrl, supabaseKey);
+    return json({ ok: true, stats });
+  }
+
+  if (!cleanCode) {
+    return json({ ok: false, error: "Ingresa o escanea un código." }, 400);
+  }
+
   const res = await fetch(
-    `${supabaseUrl}/rest/v1/tickets?code=eq.${encodeURIComponent(rawCode)}&select=*&limit=1`,
+    `${supabaseUrl}/rest/v1/tickets?code=eq.${encodeURIComponent(cleanCode)}&select=*&limit=1`,
     {
       headers: {
         apikey: supabaseKey,
@@ -53,16 +80,19 @@ export const POST: APIRoute = async ({ request }) => {
 
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length === 0) {
-    return json({ ok: false, state: "invalid", error: `Código ${rawCode} no existe.` }, 404);
+    const stats = await getStats(supabaseUrl, supabaseKey);
+    return json({ ok: false, state: "invalid", error: `Código ${cleanCode} no existe.`, stats }, 404);
   }
 
   const ticket = rows[0];
   if (ticket.status === "used") {
+    const stats = await getStats(supabaseUrl, supabaseKey);
     return json({
       ok: false,
       state: "used",
       ticket,
-      error: `YA FUE USADA (${ticket.checked_in_at ?? "previamente"}).`,
+      stats,
+      error: `YA FUE USADA (${ticket.email})`,
     });
   }
 
@@ -89,9 +119,11 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const updated = await patchRes.json();
+  const stats = await getStats(supabaseUrl, supabaseKey);
   return json({
     ok: true,
     state: "valid",
     ticket: updated[0] ?? { ...ticket, status: "used", checked_in_at: now },
+    stats,
   });
 };

@@ -128,7 +128,8 @@ export const prerender = false;
     };
 
     async function validateCode(raw) {
-      const clean = String(raw || "").trim().toUpperCase();
+      const m = String(raw || "").trim().toUpperCase().match(/M420-[A-Z0-9]{4,8}/);
+      const clean = m ? m[0] : String(raw || "").trim().toUpperCase();
       if (!clean) return;
       const res = await fetch("/api/checkin", {
         method: "POST",
