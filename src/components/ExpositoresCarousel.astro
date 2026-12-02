@@ -39,13 +39,37 @@ const nombreDesde = (archivo: string) =>
     .trim()
     .replace(/(^|\s)(\p{L})/gu, (_, s: string, l: string) => s + l.toUpperCase());
 
-type Tarjeta = { tipo: "logo"; src: string; nombre: string } | { tipo: "pronto" };
+// Instagram por expositor. Clave = nombre normalizado (minúsculas, sin guiones/espacios, sin "logo").
+// Un logo nuevo sin entrada aquí se muestra igual, como tarjeta estática.
+const INSTAGRAM: Record<string, string> = {
+  bolderprocess: "https://www.instagram.com/bolderprocess",
+  ctmseeds: "https://www.instagram.com/ctmseeds.cl/",
+  cuatroveintegrados: "https://www.instagram.com/cuatroveintegrados/",
+  flamepapers: "https://www.instagram.com/flamepapers/",
+  lanancypizza: "https://www.instagram.com/pizza.lanancy/",
+  pizzalanancy: "https://www.instagram.com/pizza.lanancy/",
+  solucioneskruger: "https://www.instagram.com/solucioneskruger/",
+};
+const clave = (archivo: string) =>
+  archivo
+    .replace(EXT, "")
+    .toLowerCase()
+    .replace(/^logo[-_\s]*/, "")
+    .normalize("NFD")
+    .replace(/[^a-z0-9]/g, "");
+const usuarioDe = (url: string) => "@" + new URL(url).pathname.split("/").filter(Boolean)[0];
+
+type Tarjeta =
+  | { tipo: "logo"; src: string; nombre: string; url?: string; usuario?: string }
+  | { tipo: "pronto" };
 
 const tarjetas: Tarjeta[] = [
   ...archivos.map((f) => ({
     tipo: "logo" as const,
     src: encodeURI(`/${CARPETA}/${f}`),
     nombre: nombreDesde(f),
+    url: INSTAGRAM[clave(f)],
+    usuario: INSTAGRAM[clave(f)] ? usuarioDe(INSTAGRAM[clave(f)]) : undefined,
   })),
   ...Array.from({ length: Math.max(0, Math.floor(proximamenteCount)) }, () => ({ tipo: "pronto" as const })),
 ];
@@ -98,24 +122,47 @@ const copias = [0, 1, 2];
               {tarjetas.map((t, i) => (
                 <li class="card" data-item data-clone-start={copia === 1 && i === 0 ? "" : undefined}>
                   {t.tipo === "logo" ? (
-                    <figure class="flex h-full flex-col">
-                      <div class="grid aspect-square place-items-center bg-[var(--field)] p-5 sm:p-6">
-                        <img
-                          src={t.src}
-                          alt={`Logo de ${t.nombre}`}
-                          loading="lazy"
-                          decoding="async"
-                          width="512"
-                          height="512"
-                          draggable="false"
-                          class="h-full w-full object-contain select-none"
-                        />
-                      </div>
-                      <figcaption class="flex items-center justify-between gap-2 bg-[var(--text)] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[var(--paper)] uppercase">
-                        <span class="truncate">{t.nombre}</span>
-                        <span aria-hidden="true">{pad(i + 1)}</span>
-                      </figcaption>
-                    </figure>
+                    (() => {
+                      const Tag = t.url ? "a" : "div";
+                      const linkAttrs = t.url
+                        ? {
+                            href: t.url,
+                            target: "_blank",
+                            rel: "noopener noreferrer",
+                            "aria-label": `Visitar Instagram de ${t.nombre} (${t.usuario}), se abre en una pestaña nueva`,
+                            draggable: "false",
+                            tabindex: copia === 0 ? undefined : "-1",
+                          }
+                        : {};
+                      return (
+                        <Tag class:list={["flex h-full flex-col", t.url && "card-link"]} {...linkAttrs}>
+                          <div class="grid aspect-square place-items-center bg-[var(--field)] p-5 sm:p-6">
+                            <img
+                              src={t.src}
+                              alt={t.url ? "" : `Logo de ${t.nombre}`}
+                              loading="lazy"
+                              decoding="async"
+                              width="512"
+                              height="512"
+                              draggable="false"
+                              class="h-full w-full object-contain select-none"
+                            />
+                          </div>
+                          <div class="grid gap-0.5 bg-[var(--text)] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[var(--paper)] uppercase">
+                            <span class="flex items-center justify-between gap-2">
+                              <span class="truncate">{t.nombre}</span>
+                              <span aria-hidden="true">{pad(i + 1)}</span>
+                            </span>
+                            {t.usuario && (
+                              <span class="flex items-center gap-1 truncate text-[10px] tracking-[0.06em] normal-case opacity-80" aria-hidden="true">
+                                <span class="truncate">{t.usuario}</span>
+                                <span class="ext">↗</span>
+                              </span>
+                            )}
+                          </div>
+                        </Tag>
+                      );
+                    })()
                   ) : (
                     <div class="pronto flex h-full flex-col">
                       <div class="pronto-face grid aspect-square place-items-center p-4 text-center">
@@ -173,6 +220,40 @@ const copias = [0, 1, 2];
     border: 3px solid var(--text);
     background: var(--field);
     box-shadow: 6px 6px 0 var(--text);
+  }
+
+  /* Tarjeta enlazada: hover = la tarjeta "se levanta" de su sombra; press = se imprime */
+  .card:has(.card-link) {
+    transition:
+      transform 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+  .card-link {
+    color: inherit;
+    text-decoration: none;
+    -webkit-touch-callout: none;
+    outline: none;
+  }
+  .card-link .ext {
+    display: inline-block;
+    transition: transform 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:has(.card-link:hover) {
+      transform: translate(-2px, -2px);
+      box-shadow: 9px 9px 0 var(--text);
+    }
+    .card-link:hover .ext {
+      transform: translate(2px, -2px);
+    }
+  }
+  .card:has(.card-link:active) {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--text);
+  }
+  .card:has(.card-link:focus-visible) {
+    outline: 3px dashed var(--text);
+    outline-offset: 5px;
   }
 
   /* Tarjeta "Próximamente": bloque de color + trama de puntos tipo riso */
@@ -263,9 +344,9 @@ const copias = [0, 1, 2];
       );
     };
     // Interacción directa: devolvemos el snap para que el gesto aterrice en una tarjeta.
-    const takeOver = (k: string) => {
+    const takeOver = (k: string, snap = true) => {
       window.clearTimeout(timers.get(k));
-      track.classList.remove("is-drifting");
+      if (snap) track.classList.remove("is-drifting");
       hold(k);
     };
 
@@ -274,8 +355,17 @@ const copias = [0, 1, 2];
     root.addEventListener("mouseleave", () => release("hover"));
 
     // Toque / arrastre
-    track.addEventListener("pointerdown", () => takeOver("touch"), { passive: true });
-    track.addEventListener("touchstart", () => takeOver("touch"), { passive: true });
+    // Un toque solo pausa: el snap vuelve recién cuando hay arrastre real, para que un tap
+    // sobre un logo no haga saltar el carrusel y el clic caiga en la tarjeta vecina.
+    track.addEventListener("pointerdown", () => takeOver("touch", false), { passive: true });
+    track.addEventListener("touchstart", () => takeOver("touch", false), { passive: true });
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (!raf && holds.has("touch")) track.classList.remove("is-drifting");
+      },
+      { passive: true },
+    );
     const endTouch = () => release("touch", 2800);
     track.addEventListener("pointerup", endTouch, { passive: true });
     track.addEventListener("pointercancel", endTouch, { passive: true });
