@@ -11,7 +11,7 @@ export function renderTicketEmail({
 }) {
   const site = "https://www.market420.cl";
   const venue =
-    "Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)";
+    "Espacio ELEVA<br><span style="font-size:50%;line-height:1.25;display:inline-block;margin-top:4px;opacity:0.9;">Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)</span>";
   const qrPayload = `${site}/staff?code=${encodeURIComponent(code)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(qrPayload)}`;
 
