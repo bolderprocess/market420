@@ -1,16 +1,220 @@
 ---
+import "../styles/global.css";
+import ThemedImg from "../components/ThemedImg.astro";
+import ThemeSwitcher from "../components/ThemeSwitcher.astro";
+import CheckerBand from "../components/CheckerBand.astro";
+import ChainBand from "../components/ChainBand.astro";
+import Tally from "../components/Tally.astro";
+import TicketPass from "../components/TicketPass";
+
+const categorias = ["Productos", "Accesorios", "Arte", "Pizza", "Refrescos"];
+const datos = [
+  { k: "Fecha", v: "Domingo 06 de diciembre" },
+  { k: "Horario", v: "12:00 a 20:00 hrs." },
+  { k: "Lugar", v: "Espacio Eleva" },
+  { k: "Acceso", v: "Entrada liberada", nota: "Previa inscripción gratuita" },
+];
+const title = "Market 420 · Feria de Oficios y Emprendimientos · Dom 06 dic";
+const description =
+  "Market 420 — Feria de Oficios y Emprendimientos · C4NN4 & Friends. Domingo 06 de diciembre, 12:00 a 20:00 hrs. en Espacio Eleva. Productos, accesorios, arte, pizza y refrescos. Entrada liberada con inscripción gratuita.";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="es-CL" data-theme="morado">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("m420-theme");
+        if (t === "morado" || t === "rosado" || t === "verde") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#7e67ff" />
+    <link rel="canonical" href="https://www.market420.cl/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://www.market420.cl/" />
+    <meta property="og:image" content="https://www.market420.cl/header-morado.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Space+Mono:wght@400;700&display=swap"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: "Market 420 · Feria de Oficios y Emprendimientos",
+      startDate: "2026-12-06T12:00:00-03:00",
+      endDate: "2026-12-06T20:00:00-03:00",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: { "@type": "Place", name: "Espacio Eleva" },
+      description,
+      isAccessibleForFree: true,
+      organizer: [{ "@type": "Organization", name: "C4NN4 & Friends" }],
+    })} />
+  </head>
+
+  <body class="riso">
+    <a href="#entrada" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-[var(--text)] focus:p-3 focus:text-[var(--paper)]">
+      Ir a la inscripción
+    </a>
+
+    <!-- ── Barra superior ─────────────────────────────────── -->
+    <header class="sticky top-0 z-50 bg-[var(--paper)]">
+      <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-3 py-2 sm:px-6">
+        <a href="#top" class="press flex items-center gap-3" aria-label="Market 420, inicio">
+          <ThemedImg kind="logo" alt="Market 420" class="h-12 w-12 sm:h-14 sm:w-14" />
+          <span class="hidden font-mono text-[11px] leading-tight font-bold tracking-[0.18em] uppercase lg:block">
+            www.market420.cl<br />Dom 06.12 · Espacio Eleva
+          </span>
+        </a>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <ThemeSwitcher />
+          <a href="#entrada" class="ticket-btn press hidden !min-h-[52px] !text-xl md:inline-flex">Entrada gratis</a>
+        </div>
+      </div>
+      <div class="zigzag zigzag--up"></div>
+    </header>
+
+    <main id="top">
+      <!-- ── Bajada (banda superior del afiche) ─────────── -->
+      <section class="bg-[var(--block)] text-[var(--on-block-display)]">
+        <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 pt-3 pb-4 sm:px-6">
+          <p class="rise text-[clamp(1.6rem,4.6vw,4rem)] leading-none uppercase">Feria de Oficios y Emprendimientos</p>
+          <p class="rise text-[clamp(1rem,1.8vw,1.6rem)] leading-[0.85] uppercase" style="--d:60ms">C4NN4 &amp;<br class="hidden sm:block" /> Friends</p>
+        </div>
+      </section>
+
+      <!-- ── Hero ─────────────────────────────────────────── -->
+      <section aria-labelledby="titulo" class="mx-auto max-w-[1440px]">
+        <p class="rise flex items-center justify-center gap-3 px-3 py-4 text-[clamp(1rem,2.6vw,2rem)] tracking-[0.3em] text-[var(--text)] uppercase sm:gap-5" style="--d:40ms">
+          <span class="hidden items-center gap-3 sm:flex"><Tally /><Tally /></span><Tally />
+          <time datetime="2026-12-06">Domingo 06 de diciembre</time>
+          <Tally /><span class="hidden items-center gap-3 sm:flex"><Tally /><Tally /></span>
+        </p>
+
+        <h1 id="titulo" class="sr-only">Market 420 — Feria de Oficios y Emprendimientos</h1>
+
+        <!-- Escritorio: header oficial completo -->
+        <div class="reveal-banner hidden md:block" style="--d:90ms">
+          <ThemedImg kind="header" alt="Market 420 junto a la grilla de íconos del afiche: ojo, hoja, gota, pizza, mano, humo, serpiente y fuego" class="h-auto w-full" priority />
+        </div>
+
+        <!-- Móvil: el mismo header recortado en dos módulos -->
+        <div class="reveal-banner md:hidden" style="--d:90ms">
+          <div class="aspect-[724/600] overflow-hidden">
+            <ThemedImg kind="header" alt="Market 420" class="h-full w-full object-cover object-left" priority />
+          </div>
+          <div class="aspect-[1196/600] overflow-hidden">
+            <ThemedImg kind="header" alt="" class="h-full w-full object-cover object-right" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Damero + cadena + qué habrá ───────────────────── -->
+      <CheckerBand />
+      <ChainBand id="chain-a" />
+
+      <section aria-label="Qué habrá" class="marquee-wrap overflow-hidden py-3 sm:py-4">
+        <h2 class="sr-only">Qué habrá: productos, accesorios, arte, pizza y refrescos</h2>
+        <div class="marquee text-[clamp(2.4rem,7vw,5.5rem)] leading-none text-[var(--ink)] uppercase" aria-hidden="true">
+          {
+            [0, 1].map(() => (
+              <div class="flex shrink-0 items-center">
+                {[...categorias, ...categorias].map((c) => (
+                  <span class="flex items-center">
+                    <span class="px-5 sm:px-8">{c}</span>
+                    <svg viewBox="0 0 24 24" class="h-[0.5em] w-[0.5em]" fill="currentColor">
+                      <path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" />
+                    </svg>
+                  </span>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <ChainBand id="chain-b" />
+
+      <!-- ── Datos del evento: grilla modular ──────────────── -->
+      <section aria-labelledby="datos" class="mx-auto max-w-[1440px] px-3 py-10 sm:px-6 sm:py-14">
+        <h2 id="datos" class="sr-only">Datos del evento</h2>
+        <dl class="grid grid-cols-1 border-[3px] border-[var(--text)] sm:grid-cols-2 lg:grid-cols-4">
+          {
+            datos.map((d, i) => (
+              <div
+                class:list={[
+                  "grid min-h-[160px] content-between gap-6 p-5 sm:p-6",
+                  "border-[var(--text)] max-sm:[&:not(:last-child)]:border-b-[3px] sm:max-lg:[&:nth-child(-n+2)]:border-b-[3px] sm:[&:nth-child(odd)]:border-r-[3px] lg:[&:not(:last-child)]:border-r-[3px]",
+                  i % 2 === 0 ? "bg-[var(--block)] text-[var(--on-block)]" : "bg-[var(--paper)] text-[var(--text)]",
+                ]}
+              >
+                <dt class="font-mono text-xs font-bold tracking-[0.25em] uppercase">
+                  0{i + 1} / {d.k}
+                </dt>
+                <dd class="text-[clamp(2rem,3.4vw,2.9rem)] leading-[0.92] uppercase">
+                  {d.v}
+                  {d.nota && <span class="mt-2 block font-mono text-xs tracking-normal normal-case">* {d.nota}</span>}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-6 max-w-3xl font-mono text-sm leading-relaxed sm:text-base">
+          Una feria de oficios y emprendimientos hecha a mano: productos, accesorios, arte, pizza y refrescos. Llega con amigos,
+          recorre los puestos y apoya lo local.
+        </p>
+      </section>
+
+      <!-- ── Entrada liberada ──────────────────────────────── -->
+      <div class="zigzag zigzag--up"></div>
+      <section id="entrada" aria-labelledby="entrada-titulo" class="on-block bg-[var(--block)] text-[var(--on-block)]">
+        <div class="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+          <div>
+            <h2 id="entrada-titulo" class="text-[var(--on-block-display)] uppercase">
+              <span class="block text-[clamp(4rem,12vw,9.5rem)] leading-[0.82] font-black tracking-tight">Market420</span>
+              <span class="mt-2 block text-[clamp(2rem,5.6vw,4.6rem)] leading-none tracking-[0.2em]">Entrada liberada</span>
+            </h2>
+            <p class="mt-6 max-w-md font-mono text-sm leading-relaxed sm:text-base">
+              El acceso es gratis, sólo necesitas inscribirte. Deja tu nombre y email y te llega tu pase con un código único para
+              presentar en la puerta.
+            </p>
+            <ul class="mt-5 grid gap-1 font-mono text-sm font-bold">
+              <li>→ Domingo 06 de diciembre</li>
+              <li>→ De 12:00 a 20:00 hrs.</li>
+              <li>→ Espacio Eleva</li>
+            </ul>
+          </div>
+          <TicketPass client:visible />
+        </div>
+
+        <!-- Curan y organizan -->
+        <div class="mx-auto max-w-[1440px] px-4 pb-10 sm:px-6">
+          <p class="ribbon bg-[var(--paper)] px-8 py-3 text-center text-[clamp(1.05rem,2.4vw,2rem)] leading-tight text-[var(--text)] uppercase sm:px-12">
+            Curan y organizan: Director Kush / Romi.Migrante / BLDRPRCSS
+          </p>
+          <p class="mt-6 text-center text-[clamp(1.6rem,4.4vw,3.4rem)] leading-none tracking-[0.12em] uppercase">
+            —Espacio Eleva de 12:00 a 20:00—
+          </p>
+        </div>
+        <div class="zigzag zigzag--paper zigzag--up"></div>
+      </section>
+    </main>
+
+    <footer class="bg-[var(--paper)]">
+      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-6 font-mono text-xs font-bold tracking-[0.15em] uppercase sm:px-6">
+        <span>© 2026 Market 420 · C4NN4 &amp; Friends</span>
+        <span>www.market420.cl</span>
+      </div>
+      <div class="zigzag"></div>
+    </footer>
+  </body>
 </html>

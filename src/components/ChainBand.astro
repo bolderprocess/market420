@@ -1,0 +1,19 @@
+---
+// Cadena del afiche: eslabones ovalados con barra.
+interface Props {
+  id: string;
+  color?: string;
+}
+const { id, color = "var(--block)" } = Astro.props;
+---
+
+<svg class="block h-[46px] w-full sm:h-[58px]" style={`color:${color}`} aria-hidden="true">
+  <defs>
+    <pattern id={id} width="132" height="58" patternUnits="userSpaceOnUse">
+      <rect x="6" y="8" width="70" height="42" rx="20" fill="none" stroke="currentColor" stroke-width="9"></rect>
+      <rect x="50" y="24.5" width="82" height="9" rx="4.5" fill="currentColor"></rect>
+      <path d="M33 4 l6 7 -4 3" fill="none" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"></path>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+</svg>

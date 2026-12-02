@@ -1,0 +1,29 @@
+---
+// Renderiza las 3 versiones oficiales del asset; CSS muestra la del esquema activo.
+// Las 3 cargan de entrada (son livianas) para que el cambio de esquema nunca parpadee.
+interface Props {
+  kind: "header" | "logo";
+  alt: string;
+  class?: string;
+  priority?: boolean;
+}
+const { kind, alt, class: cls = "", priority = false } = Astro.props;
+const temas = ["morado", "rosado", "verde"] as const;
+const src = (t: string) => (kind === "header" ? `/header-${t}.png` : `/market420-logo-${t}-bolderprocess.png`);
+const size = kind === "header" ? { width: 1920, height: 600 } : { width: 512, height: 512 };
+---
+
+{
+  temas.map((t, i) => (
+    <img
+      src={src(t)}
+      alt={i === 0 ? alt : ""}
+      aria-hidden={i === 0 ? undefined : "true"}
+      data-for={t}
+      class:list={["themed", cls]}
+      decoding="async"
+      fetchpriority={priority && i === 0 ? "high" : "low"}
+      {...size}
+    />
+  ))
+}

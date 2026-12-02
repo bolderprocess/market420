@@ -1,0 +1,130 @@
+---
+const temas = [
+  { id: "morado", label: "Morado", paper: "#7e67ff", block: "#4c38a3" },
+  { id: "rosado", label: "Rosado", paper: "#ffd8f9", block: "#ff83aa" },
+  { id: "verde", label: "Verde", paper: "#beff00", block: "#26b581" },
+];
+---
+
+<div role="radiogroup" aria-label="Esquema de color" class="switcher">
+  {
+    temas.map((t) => (
+      <button type="button" role="radio" aria-checked="false" data-set-theme={t.id} class="swatch press" aria-label={`Esquema ${t.label}`}>
+        <span class="dot" style={`--a:${t.paper};--b:${t.block}`} aria-hidden="true" />
+        <span class="label">{t.label}</span>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .switcher {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--block);
+    border: 3px solid var(--text);
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px 0 7px;
+    color: var(--on-block);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .swatch[aria-checked="true"] {
+    background: var(--paper);
+    color: var(--text);
+  }
+  .dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+    flex: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .swatch[aria-checked="false"]:hover {
+      background: color-mix(in oklab, var(--paper) 22%, transparent);
+    }
+  }
+  @media (max-width: 639px) {
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .swatch {
+      justify-content: center;
+      padding: 0 8px;
+    }
+  }
+</style>
+
+<script>
+  type Tema = "morado" | "rosado" | "verde";
+  const PAPER: Record<Tema, string> = { morado: "#7e67ff", rosado: "#ffd8f9", verde: "#beff00" };
+  const root = document.documentElement;
+  const btns = [...document.querySelectorAll<HTMLButtonElement>("[data-set-theme]")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const current = () => (root.dataset.theme as Tema) || "morado";
+
+  function sync() {
+    for (const b of btns) {
+      const on = b.dataset.setTheme === current();
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PAPER[current()]);
+  }
+
+  function apply(tema: Tema, from: HTMLElement, animate: boolean) {
+    if (tema === current()) return;
+    const commit = () => {
+      root.dataset.theme = tema;
+      try {
+        localStorage.setItem("m420-theme", tema);
+      } catch {}
+      sync();
+    };
+    // Cambios por teclado no se animan; tampoco sin soporte de View Transitions.
+    if (!animate || !document.startViewTransition) return commit();
+    if (!reduce.matches) {
+      const r = from.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.style.setProperty("--vt-x", `${x}px`);
+      root.style.setProperty("--vt-y", `${y}px`);
+      root.style.setProperty("--vt-r", `${radius}px`);
+    }
+    document.startViewTransition(commit);
+  }
+
+  btns.forEach((b, i) => {
+    // detail === 0 → click sintetizado por Enter/Espacio
+    b.addEventListener("click", (e) => apply(b.dataset.setTheme as Tema, b, e.detail !== 0));
+    b.addEventListener("keydown", (e) => {
+      const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      const next = btns[(i + dir + btns.length) % btns.length];
+      next.focus();
+      apply(next.dataset.setTheme as Tema, next, false);
+    });
+  });
+
+  sync();
+</script>

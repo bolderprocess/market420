@@ -1,0 +1,468 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   MARKET 420 · Sistema visual
+   Superficies (--paper / --block) muestreadas de los PNG oficiales
+   para que header y logo se fundan sin costuras con la página.
+   Los textos pequeños usan --text / --on-block (≥ 4.5:1).
+   Las tipografías gigantes usan los tonos de afiche (gráficos).
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  --font-display: "Londrina Solid", ui-rounded, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --zz: 22px; /* ancho de diente de la cenefa */
+}
+
+/* Morado · afiche morado */
+:root,
+[data-theme="morado"] {
+  --paper: #7e67ff;
+  --block: #4c38a3;
+  --ink: #3b2678; /* display sobre paper · 3.0:1 */
+  --text: #140a33; /* texto chico sobre paper · 4.6:1 */
+  --on-block: #f1eeff; /* texto chico sobre block · 7.6:1 */
+  --on-block-display: #7e67ff;
+  --field: #f1eeff;
+  --accent: #6854f5;
+  color-scheme: dark;
+}
+
+/* Rosado · afiche rosado */
+[data-theme="rosado"] {
+  --paper: #ffd8f9;
+  --block: #ff83aa;
+  --ink: #d63c78; /* 3.5:1 */
+  --text: #8a1546; /* 7.2:1 */
+  --on-block: #4a0824; /* 7.4:1 sobre block */
+  --on-block-display: #ffd8f9;
+  --field: #fff4fd;
+  --accent: #f774a8;
+  color-scheme: light;
+}
+
+/* Verde · afiche verde */
+[data-theme="verde"] {
+  --paper: #beff00;
+  --block: #26b581;
+  --ink: #157c50; /* 4.1:1 */
+  --text: #0b3d25; /* 9.8:1 */
+  --on-block: #052116; /* 6.9:1 sobre block */
+  --on-block-display: #beff00;
+  --field: #f2ffd1;
+  --accent: #23a36f;
+  color-scheme: light;
+}
+
+html {
+  background: var(--paper);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  font-family: var(--font-display);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--text);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.on-block :focus-visible {
+  outline-color: var(--on-block);
+}
+
+/* Grano de risografía — estático, sin costo de animación */
+.riso::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.11;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Cenefa zigzag ─────────────────────────────────────────── */
+.zigzag {
+  height: calc(var(--zz) * 0.9);
+  background: var(--block);
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+}
+.zigzag--up {
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+}
+.zigzag--paper {
+  background: var(--paper);
+}
+
+/* ── Marquee (movimiento constante → linear) ──────────────── */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+.marquee--reverse {
+  animation-direction: reverse;
+  animation-duration: 32s;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .marquee-wrap:hover .marquee {
+    animation-play-state: paused;
+  }
+}
+
+/* ── Entrada del hero (una vez por visita · marketing) ─────── */
+.rise {
+  animation: rise 640ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--rise, 14px), 0);
+  }
+}
+.reveal-banner {
+  animation: reveal-banner 760ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes reveal-banner {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Botón táctil genérico */
+.press {
+  transition: transform 140ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Cinta "Curan y organizan" con puntas troqueladas */
+.ribbon {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%);
+}
+
+/* ── Cambio de esquema: revelado circular desde el botón ──── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 460ms var(--ease-out);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+}
+
+/* ── Movimiento reducido: menos y más suave, no cero ───────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee {
+    animation: none;
+  }
+  .rise,
+  .reveal-banner {
+    animation: fade 240ms ease both;
+  }
+  ::view-transition-new(root) {
+    animation: fade 200ms ease;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Ticket troquelado ─────────────────────────────────────── */
+.ticket-stage {
+  perspective: 1100px;
+  touch-action: pan-y; /* el scroll vertical sigue funcionando sobre el ticket */
+}
+.ticket-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ticket-shadow {
+  filter: drop-shadow(8px 9px 0 var(--text));
+}
+.ticket {
+  --stub: 220px;
+  --r: 16px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr var(--stub);
+  background: var(--paper);
+  color: var(--text);
+  -webkit-mask:
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 97%, #000) ,
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 97%, #000);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 97%, #000) ,
+    radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 97%, #000);
+  mask-composite: intersect;
+}
+.ticket-main {
+  min-width: 0;
+}
+.ticket-band {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--text);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ticket-stub {
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+  padding: 22px 22px 22px 26px;
+  background: var(--block);
+  color: var(--on-block);
+  border-left: 3px dashed var(--text);
+}
+.ticket-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+@media (max-width: 767px) {
+  .ticket {
+    --stubH: 150px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto var(--stubH);
+    -webkit-mask:
+      radial-gradient(circle var(--r) at 0 calc(100% - var(--stubH)), #0000 97%, #000) ,
+      radial-gradient(circle var(--r) at 100% calc(100% - var(--stubH)), #0000 97%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle var(--r) at 0 calc(100% - var(--stubH)), #0000 97%, #000) ,
+      radial-gradient(circle var(--r) at 100% calc(100% - var(--stubH)), #0000 97%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-stub {
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    border-left: 0;
+    border-top: 3px dashed var(--text);
+    padding: 18px 24px;
+  }
+  .ticket-stub .barcode {
+    grid-column: 1 / -1;
+  }
+  .ticket-band span:nth-child(2) {
+    display: none;
+  }
+}
+
+.ticket-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 16px; /* evita el zoom de iOS */
+  color: var(--text);
+  background: var(--field);
+  border: 3px solid var(--text);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--text);
+  transition: box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.ticket-input::placeholder {
+  color: color-mix(in oklab, var(--text) 55%, transparent);
+}
+.ticket-input:focus-visible {
+  outline: none;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--text);
+}
+.ticket-input[aria-invalid="true"] {
+  border-style: dashed;
+}
+.ticket-input:disabled {
+  opacity: 0.7;
+}
+
+.ticket-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 22px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: var(--text);
+  color: var(--paper);
+  border: 3px solid var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.ticket-btn:disabled {
+  cursor: progress;
+}
+.ticket-btn--sm {
+  min-height: 46px;
+  font-size: 1.15rem;
+  padding: 0 16px;
+}
+.ticket-btn--ghost {
+  background: transparent;
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ticket-btn--ghost:hover {
+    background: var(--field);
+  }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: spin 520ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.code-chip {
+  margin-top: 6px;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 6vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: var(--text);
+  color: var(--paper);
+}
+
+.stamp {
+  position: absolute;
+  right: clamp(8px, 4vw, 36px);
+  top: clamp(6px, 3vw, 24px);
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  border: 4px double var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.stamp span {
+  font-size: 1.85rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.stamp small {
+  margin-top: -18px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+[data-theme="morado"] .stamp,
+:root:not([data-theme]) .stamp {
+  mix-blend-mode: normal;
+  color: var(--text);
+  border-color: var(--text);
+}
+@media (max-width: 480px) {
+  .stamp {
+    width: 96px;
+    height: 96px;
+    top: auto;
+    bottom: 18px;
+  }
+  .stamp span {
+    font-size: 1.35rem;
+  }
+  .stamp small {
+    margin-top: -12px;
+  }
+}
+
+.barcode {
+  display: flex;
+  height: 46px;
+  gap: 0;
+}
+.barcode span {
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.4s;
+  }
+  .ticket-input {
+    transition: box-shadow 160ms ease;
+  }
+  .ticket-input:focus-visible {
+    transform: none;
+  }
+}
+
+/* Assets por esquema */
+.themed {
+  display: none;
+}
+[data-theme="morado"] .themed[data-for="morado"],
+[data-theme="rosado"] .themed[data-for="rosado"],
+[data-theme="verde"] .themed[data-for="verde"] {
+  display: block;
+}
