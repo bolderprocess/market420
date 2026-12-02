@@ -24,7 +24,7 @@ try {
   archivos = fs
     .readdirSync(path.join(process.cwd(), "public", CARPETA))
     .filter((f) => EXT.test(f) && !f.startsWith("."))
-    .sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base", numeric: true }));
+    .sort((a, b) => { const isFirst = (s) => /planta[-_ ]?medica/i.test(s); if (isFirst(a) && !isFirst(b)) return -1; if (!isFirst(a) && isFirst(b)) return 1; return a.localeCompare(b, "es", { sensitivity: "base", numeric: true }); });
 } catch {
   archivos = [];
 }
@@ -42,6 +42,7 @@ const nombreDesde = (archivo: string) =>
 // Instagram por expositor. Clave = nombre normalizado (minúsculas, sin guiones/espacios, sin "logo").
 // Un logo nuevo sin entrada aquí se muestra igual, como tarjeta estática.
 const INSTAGRAM: Record<string, string> = {
+  "laplantamedica": "https://www.instagram.com/la.planta.medica/",
   bolderprocess: "https://www.instagram.com/bolderprocess",
   ctmseeds: "https://www.instagram.com/ctmseeds.cl/",
   cuatroveintegrados: "https://www.instagram.com/cuatroveintegrados/",
