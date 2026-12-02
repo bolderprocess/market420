@@ -5,36 +5,56 @@ export const prerender = false;
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Staff Check-in · Market 420</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Control Puerta · Market 420</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" is:inline></script>
   <style>
-    body { margin: 0; font-family: ui-monospace, monospace; background: #0f291e; color: #eef7f1; padding: 20px; }
-    .box { max-width: 440px; margin: 0 auto; background: #143829; border: 2px solid #2b6e50; border-radius: 12px; padding: 20px; }
-    h1 { font-size: 18px; margin: 0 0 14px; color: #7ce38b; text-transform: uppercase; letter-spacing: 1.5px; }
-    input, button { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 16px; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
-    input { background: #0a1c14; border: 1px solid #2b6e50; color: #eef7f1; text-transform: uppercase; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #0f291e; color: #eef7f1; padding: 16px; }
+    .box { max-width: 460px; margin: 0 auto; background: #143829; border: 2px solid #2b6e50; border-radius: 14px; padding: 18px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    h1 { font-size: 16px; margin: 0; color: #7ce38b; text-transform: uppercase; letter-spacing: 1.5px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat { background: #0a1c14; border: 1px solid #2b6e50; border-radius: 8px; padding: 8px; text-align: center; }
+    .stat b { display: block; font-size: 18px; color: #7ce38b; }
+    .stat span { font-size: 10px; text-transform: uppercase; color: #b7d6c4; }
+    input, button { width: 100%; font-family: inherit; font-size: 16px; padding: 13px; border-radius: 10px; margin-bottom: 10px; }
+    input { background: #0a1c14; border: 2px solid #2b6e50; color: #eef7f1; text-transform: uppercase; text-align: center; font-weight: 700; letter-spacing: 1.5px; }
     button { background: #7ce38b; color: #0a1c14; border: 0; font-weight: 800; cursor: pointer; text-transform: uppercase; }
     button.sec { background: #2b6e50; color: #eef7f1; }
-    #status { padding: 14px; border-radius: 8px; margin-top: 12px; font-weight: 700; display: none; }
-    .ok { display: block !important; background: #1b5e20; border: 2px solid #7ce38b; }
-    .err { display: block !important; background: #7f1d1d; border: 2px solid #fca5a5; }
-    video { width: 100%; border-radius: 8px; margin-bottom: 10px; display: none; background: #000; }
+    button.ghost { background: transparent; border: 1px solid #2b6e50; color: #b7d6c4; padding: 6px 10px; font-size: 11px; width: auto; margin: 0; }
+    #reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 12px; display: none; border: 2px solid #7ce38b; }
+    #status { padding: 16px; border-radius: 10px; margin-top: 8px; font-weight: 700; display: none; text-align: center; line-height: 1.4; }
+    .ok { display: block !important; background: #14532d; border: 2px solid #7ce38b; color: #eef7f1; }
+    .err { display: block !important; background: #7f1d1d; border: 2px solid #fca5a5; color: #fee2e2; }
+    .hint { font-size: 11px; color: #b7d6c4; text-align: center; margin: 4px 0 0; }
   </style>
 </head>
 <body>
   <div class="box">
-    <h1>Market 420 · Puerta</h1>
+    <div class="top">
+      <h1>Market 420 · Puerta</h1>
+      <button id="logoutBtn" class="ghost" style="display:none;" type="button">Salir</button>
+    </div>
 
     <div id="authBox">
-      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN DE STAFF" />
-      <button id="loginBtn">Entrar</button>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="INGRESA PIN STAFF" />
+      <button id="loginBtn" type="button">Desbloquear Control</button>
     </div>
 
     <div id="scannerBox" style="display:none;">
-      <button id="camBtn" class="sec" type="button">Activar Cámara QR</button>
-      <video id="video" playsinline></video>
-      <input id="codeInput" type="text" placeholder="CÓDIGO (EJ: M420-AB12C)" />
-      <button id="checkBtn" type="button">Validar Entrada</button>
+      <div class="stats">
+        <div class="stat"><b id="stUsed">-</b><span>Ingresados</span></div>
+        <div class="stat"><b id="stPending">-</b><span>Por entrar</span></div>
+        <div class="stat"><b id="stTotal">-</b><span>Total</span></div>
+      </div>
+
+      <button id="camBtn" class="sec" type="button">Escanear QR con Cámara</button>
+      <div id="reader"></div>
+
+      <input id="codeInput" type="text" placeholder="CÓDIGO: M420-XXXXX" autocomplete="off" />
+      <button id="checkBtn" type="button">Validar y Marcar Usada</button>
+      <p class="hint">También puedes escanear el QR directo con la cámara normal de tu celular.</p>
     </div>
 
     <div id="status"></div>
@@ -43,15 +63,34 @@ export const prerender = false;
   <script is:inline>
     const authBox = document.getElementById("authBox");
     const scannerBox = document.getElementById("scannerBox");
+    const logoutBtn = document.getElementById("logoutBtn");
     const pinInput = document.getElementById("pinInput");
     const codeInput = document.getElementById("codeInput");
     const statusEl = document.getElementById("status");
-    const video = document.getElementById("video");
-    let savedPin = sessionStorage.getItem("m420_pin") || "";
+    const camBtn = document.getElementById("camBtn");
+    const readerEl = document.getElementById("reader");
 
-    function showMsg(msg, isOk) {
-      statusEl.textContent = msg;
+    let savedPin = localStorage.getItem("m420_staff_pin") || "";
+    let qrScanner = null;
+    let scanning = false;
+    let lockScan = false;
+
+    const urlCode = new URLSearchParams(window.location.search).get("code");
+    if (urlCode) {
+      codeInput.value = urlCode.toUpperCase();
+    }
+
+    function updateStats(stats) {
+      if (!stats) return;
+      document.getElementById("stUsed").textContent = stats.used ?? 0;
+      document.getElementById("stPending").textContent = stats.pending ?? 0;
+      document.getElementById("stTotal").textContent = stats.total ?? 0;
+    }
+
+    function showMsg(title, detail, isOk) {
+      statusEl.innerHTML = `<div style="font-size:18px;margin-bottom:4px;">${title}</div><div style="font-size:13px;font-weight:400;">${detail}</div>`;
       statusEl.className = isOk ? "ok" : "err";
+      if (navigator.vibrate) navigator.vibrate(isOk ? 120 : [120, 80, 120]);
     }
 
     async function unlock(pin) {
@@ -60,61 +99,86 @@ export const prerender = false;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin, action: "auth" }),
       });
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
         savedPin = pin;
-        sessionStorage.setItem("m420_pin", pin);
+        localStorage.setItem("m420_staff_pin", pin);
         authBox.style.display = "none";
         scannerBox.style.display = "block";
+        logoutBtn.style.display = "inline-block";
         statusEl.style.display = "none";
+        updateStats(data.stats);
+        if (urlCode) {
+          history.replaceState({}, "", "/staff");
+          await validateCode(urlCode);
+        }
       } else {
-        showMsg("PIN incorrecto", false);
+        showMsg("PIN INCORRECTO", "Verifica tu clave de acceso de staff.", false);
       }
     }
 
     if (savedPin) unlock(savedPin);
 
     document.getElementById("loginBtn").onclick = () => unlock(pinInput.value.trim());
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(pinInput.value.trim()); });
 
-    async function validateCode(code) {
-      const clean = code.trim().toUpperCase();
+    logoutBtn.onclick = () => {
+      localStorage.removeItem("m420_staff_pin");
+      location.reload();
+    };
+
+    async function validateCode(raw) {
+      const clean = String(raw || "").trim().toUpperCase();
       if (!clean) return;
       const res = await fetch("/api/checkin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: savedPin, code: clean }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      updateStats(data.stats);
       if (data.ok) {
-        showMsg("VÁLIDA: " + clean + " (" + (data.ticket?.email || "") + ")", true);
+        showMsg("ENTRADA VÁLIDA · MARCADA USADA", `${data.ticket?.code || clean} · ${data.ticket?.email || ""}`, true);
         codeInput.value = "";
       } else {
-        showMsg("RECHAZADA: " + (data.error || clean), false);
+        showMsg("ENTRADA RECHAZADA", data.error || `Código ${clean} inválido`, false);
       }
     }
 
     document.getElementById("checkBtn").onclick = () => validateCode(codeInput.value);
     codeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") validateCode(codeInput.value); });
 
-    document.getElementById("camBtn").onclick = async () => {
-      if (!("BarcodeDetector" in window)) {
-        showMsg("Tu navegador no soporta escaneo nativo; escribe el código abajo.", false);
+    camBtn.onclick = async () => {
+      if (scanning && qrScanner) {
+        await qrScanner.stop().catch(() => {});
+        readerEl.style.display = "none";
+        camBtn.textContent = "Escanear QR con Cámara";
+        scanning = false;
         return;
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      video.srcObject = stream;
-      video.style.display = "block";
-      await video.play();
-      const detector = new BarcodeDetector({ formats: ["qr_code"] });
-      let lock = false;
-      setInterval(async () => {
-        if (lock || video.readyState < 2) return;
-        const codes = await detector.detect(video).catch(() => []);
-        if (codes.length > 0 && codes[0].rawValue) {
-          lock = true;
-          await validateCode(codes[0].rawValue);
-          setTimeout(() => { lock = false; }, 2500);
-        }
-      }, 400);
+      if (!window.Html5Qrcode) {
+        showMsg("SIN LECTOR", "Escribe el código M420-XXXXX manualmente abajo.", false);
+        return;
+      }
+      readerEl.style.display = "block";
+      qrScanner = new Html5Qrcode("reader");
+      try {
+        await qrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            if (lockScan) return;
+            lockScan = true;
+            await validateCode(decodedText);
+            setTimeout(() => { lockScan = false; }, 2500);
+          }
+        );
+        scanning = true;
+        camBtn.textContent = "Cerrar Cámara";
+      } catch (err) {
+        readerEl.style.display = "none";
+        showMsg("CÁMARA BLOQUEADA", "Permite el acceso a la cámara en el navegador o ingresa el código manual.", false);
+      }
     };
   </script>
 </body>
