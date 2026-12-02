@@ -11,12 +11,12 @@ const categorias = ["Productos", "Accesorios", "Arte", "Pizza", "Refrescos"];
 const datos = [
   { k: "Fecha", v: "Domingo 06 de diciembre" },
   { k: "Horario", v: "12:00 a 20:00 hrs." },
-  { k: "Lugar", v: "Espacio ELEVA / Madrid 1142, esquina Matta. <span style="font-size: 50%; display: block; line-height: 1.25; margin-top: 6px;">(Entre estaciones de metro Irarrázaval y Matta)</span>" },
+  { k: "Lugar", v: "Espacio ELEVA / Madrid 1142, esquina Matta.", nota: "(Entre estaciones de metro Irarrázaval y Matta)" },
   { k: "Acceso", v: "Entrada liberada", nota: "Previa inscripción gratuita" },
 ];
 const title = "Market 420 · Feria de Oficios y Emprendimientos · Dom 06 dic";
 const description =
-  "Market 420 — Feria de Oficios y Emprendimientos · C4NN4 & Friends. Domingo 06 de diciembre, 12:00 a 20:00 hrs. en Espacio ELEVA / Madrid 1142, esquina Matta. <span style="font-size: 50%; display: block; line-height: 1.25; margin-top: 6px;">(Entre estaciones de metro Irarrázaval y Matta)</span>";
+  "Market 420 — Feria de Oficios y Emprendimientos · C4NN4 & Friends. Domingo 06 de diciembre, 12:00 a 20:00 hrs. en Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta). Productos, accesorios, arte, pizza y refrescos. Entrada liberada con inscripción gratuita.";
 ---
 
 <!doctype html>
@@ -54,7 +54,7 @@ const description =
       startDate: "2026-12-06T12:00:00-03:00",
       endDate: "2026-12-06T20:00:00-03:00",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      location: { "@type": "Place", name: "Espacio ELEVA / Madrid 1142, esquina Matta. <span style="font-size: 50%; display: block; line-height: 1.25; margin-top: 6px;">(Entre estaciones de metro Irarrázaval y Matta)</span>" },
+      location: { "@type": "Place", name: "Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)" },
       description,
       isAccessibleForFree: true,
       organizer: [{ "@type": "Organization", name: "C4NN4 & Friends" }],
@@ -190,7 +190,7 @@ const description =
             <ul class="mt-5 grid gap-1 font-mono text-sm font-bold">
               <li>→ Domingo 06 de diciembre</li>
               <li>→ De 12:00 a 20:00 hrs.</li>
-              <li>→ Espacio ELEVA / Madrid 1142, esquina Matta. <span style="font-size: 50%; display: block; line-height: 1.25; margin-top: 6px;">(Entre estaciones de metro Irarrázaval y Matta)</span></li>
+              <li>→ Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)</li>
             </ul>
           </div>
           <TicketPass client:visible />
@@ -202,7 +202,8 @@ const description =
             Curan y organizan: Director Kush / Romi.Migrante / BLDRPRCSS
           </p>
           <p class="mt-6 text-center text-[clamp(1.6rem,4.4vw,3.4rem)] leading-none tracking-[0.12em] uppercase">
-            —Espacio ELEVA / Madrid 1142, esquina Matta. <span style="font-size: 50%; display: block; line-height: 1.25; margin-top: 6px;">(Entre estaciones de metro Irarrázaval y Matta)</span></p>
+            —Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta) de 12:00 a 20:00—
+          </p>
         </div>
         <div class="zigzag zigzag--paper zigzag--up"></div>
       </section>
