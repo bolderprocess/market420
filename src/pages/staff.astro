@@ -1,0 +1,121 @@
+---
+export const prerender = false;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Staff Check-in · Market 420</title>
+  <style>
+    body { margin: 0; font-family: ui-monospace, monospace; background: #0f291e; color: #eef7f1; padding: 20px; }
+    .box { max-width: 440px; margin: 0 auto; background: #143829; border: 2px solid #2b6e50; border-radius: 12px; padding: 20px; }
+    h1 { font-size: 18px; margin: 0 0 14px; color: #7ce38b; text-transform: uppercase; letter-spacing: 1.5px; }
+    input, button { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 16px; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+    input { background: #0a1c14; border: 1px solid #2b6e50; color: #eef7f1; text-transform: uppercase; }
+    button { background: #7ce38b; color: #0a1c14; border: 0; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+    button.sec { background: #2b6e50; color: #eef7f1; }
+    #status { padding: 14px; border-radius: 8px; margin-top: 12px; font-weight: 700; display: none; }
+    .ok { display: block !important; background: #1b5e20; border: 2px solid #7ce38b; }
+    .err { display: block !important; background: #7f1d1d; border: 2px solid #fca5a5; }
+    video { width: 100%; border-radius: 8px; margin-bottom: 10px; display: none; background: #000; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Market 420 · Puerta</h1>
+
+    <div id="authBox">
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN DE STAFF" />
+      <button id="loginBtn">Entrar</button>
+    </div>
+
+    <div id="scannerBox" style="display:none;">
+      <button id="camBtn" class="sec" type="button">Activar Cámara QR</button>
+      <video id="video" playsinline></video>
+      <input id="codeInput" type="text" placeholder="CÓDIGO (EJ: M420-AB12C)" />
+      <button id="checkBtn" type="button">Validar Entrada</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script is:inline>
+    const authBox = document.getElementById("authBox");
+    const scannerBox = document.getElementById("scannerBox");
+    const pinInput = document.getElementById("pinInput");
+    const codeInput = document.getElementById("codeInput");
+    const statusEl = document.getElementById("status");
+    const video = document.getElementById("video");
+    let savedPin = sessionStorage.getItem("m420_pin") || "";
+
+    function showMsg(msg, isOk) {
+      statusEl.textContent = msg;
+      statusEl.className = isOk ? "ok" : "err";
+    }
+
+    async function unlock(pin) {
+      const res = await fetch("/api/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin, action: "auth" }),
+      });
+      if (res.ok) {
+        savedPin = pin;
+        sessionStorage.setItem("m420_pin", pin);
+        authBox.style.display = "none";
+        scannerBox.style.display = "block";
+        statusEl.style.display = "none";
+      } else {
+        showMsg("PIN incorrecto", false);
+      }
+    }
+
+    if (savedPin) unlock(savedPin);
+
+    document.getElementById("loginBtn").onclick = () => unlock(pinInput.value.trim());
+
+    async function validateCode(code) {
+      const clean = code.trim().toUpperCase();
+      if (!clean) return;
+      const res = await fetch("/api/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: savedPin, code: clean }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showMsg("VÁLIDA: " + clean + " (" + (data.ticket?.email || "") + ")", true);
+        codeInput.value = "";
+      } else {
+        showMsg("RECHAZADA: " + (data.error || clean), false);
+      }
+    }
+
+    document.getElementById("checkBtn").onclick = () => validateCode(codeInput.value);
+    codeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") validateCode(codeInput.value); });
+
+    document.getElementById("camBtn").onclick = async () => {
+      if (!("BarcodeDetector" in window)) {
+        showMsg("Tu navegador no soporta escaneo nativo; escribe el código abajo.", false);
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = stream;
+      video.style.display = "block";
+      await video.play();
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
+      let lock = false;
+      setInterval(async () => {
+        if (lock || video.readyState < 2) return;
+        const codes = await detector.detect(video).catch(() => []);
+        if (codes.length > 0 && codes[0].rawValue) {
+          lock = true;
+          await validateCode(codes[0].rawValue);
+          setTimeout(() => { lock = false; }, 2500);
+        }
+      }, 400);
+    };
+  </script>
+</body>
+</html>
