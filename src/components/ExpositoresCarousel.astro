@@ -1,0 +1,336 @@
+---
+// Carrusel de expositores.
+// Lee en build TODAS las imágenes de /public/logos-expositores: basta con copiar
+// logos nuevos a esa carpeta y recompilar, sin tocar código.
+import fs from "node:fs";
+import path from "node:path";
+
+interface Props {
+  /** Tarjetas "Próximamente" al final de la lista. Bájalo a medida que lleguen logos. */
+  proximamenteCount?: number;
+  /** Número del encabezado de sección (01–04 lo usan los datos del evento). */
+  numero?: string;
+  /** Velocidad del desplazamiento continuo, en px/seg. Constante → no se acelera al sumar logos. */
+  velocidad?: number;
+}
+
+const { proximamenteCount = 6, numero = "05", velocidad = 34 } = Astro.props;
+
+const CARPETA = "logos-expositores";
+const EXT = /\.(png|jpe?g|webp|svg)$/i;
+
+let archivos: string[] = [];
+try {
+  archivos = fs
+    .readdirSync(path.join(process.cwd(), "public", CARPETA))
+    .filter((f) => EXT.test(f) && !f.startsWith("."))
+    .sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base", numeric: true }));
+} catch {
+  archivos = [];
+}
+
+// "logo-La-Nancy-Pizza.png" → "La Nancy Pizza"
+const nombreDesde = (archivo: string) =>
+  archivo
+    .replace(EXT, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/^\s*logo\s+/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/(^|\s)(\p{L})/gu, (_, s: string, l: string) => s + l.toUpperCase());
+
+type Tarjeta = { tipo: "logo"; src: string; nombre: string } | { tipo: "pronto" };
+
+const tarjetas: Tarjeta[] = [
+  ...archivos.map((f) => ({
+    tipo: "logo" as const,
+    src: encodeURI(`/${CARPETA}/${f}`),
+    nombre: nombreDesde(f),
+  })),
+  ...Array.from({ length: Math.max(0, Math.floor(proximamenteCount)) }, () => ({ tipo: "pronto" as const })),
+];
+
+const confirmados = archivos.length;
+const pendientes = Math.max(0, Math.floor(proximamenteCount));
+const pad = (n: number) => String(n).padStart(2, "0");
+// 3 copias: la original + 2 clones decorativos → bucle infinito sin costuras en cualquier ancho.
+const copias = [0, 1, 2];
+---
+
+{
+  tarjetas.length > 0 && (
+    <section
+      aria-labelledby="expositores-titulo"
+      class="mx-auto max-w-[1440px] px-3 pb-14 sm:px-6 sm:pb-20"
+      data-expo-carousel
+      data-speed={velocidad}
+    >
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t-[3px] border-[var(--text)] pt-6">
+        <div class="min-w-0">
+          <p class="font-mono text-xs font-bold tracking-[0.25em] uppercase">{numero} / Expositores</p>
+          <h2 id="expositores-titulo" class="mt-2 text-[clamp(3rem,9vw,6.5rem)] leading-[0.82] text-[var(--ink)] uppercase">
+            Expositores
+          </h2>
+          <p class="mt-3 max-w-xl font-mono text-sm leading-relaxed sm:text-base">
+            {pendientes > 0
+              ? `${pad(confirmados)} marcas confirmadas y el line-up sigue sumando: pronto anunciamos ${pendientes} más.`
+              : `${pad(confirmados)} marcas confirmadas para el domingo. Ven a conocerlas.`}
+          </p>
+        </div>
+        <div class="flex gap-2" role="group" aria-label="Navegar expositores">
+          <button type="button" class="ticket-btn ticket-btn--sm press !w-[52px] !px-0" data-prev aria-label="Expositor anterior">
+            <span aria-hidden="true">&lt;</span>
+          </button>
+          <button type="button" class="ticket-btn ticket-btn--sm press !w-[52px] !px-0" data-next aria-label="Expositor siguiente">
+            <span aria-hidden="true">&gt;</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="track mt-6" data-track tabindex="0" aria-label="Carrusel de expositores, desliza para ver más">
+        {
+          copias.map((copia) => (
+            <ul
+              class="contents"
+              aria-hidden={copia === 0 ? undefined : "true"}
+              inert={copia === 0 ? undefined : true}
+            >
+              {tarjetas.map((t, i) => (
+                <li class="card" data-item data-clone-start={copia === 1 && i === 0 ? "" : undefined}>
+                  {t.tipo === "logo" ? (
+                    <figure class="flex h-full flex-col">
+                      <div class="grid aspect-square place-items-center bg-[var(--field)] p-5 sm:p-6">
+                        <img
+                          src={t.src}
+                          alt={`Logo de ${t.nombre}`}
+                          loading="lazy"
+                          decoding="async"
+                          width="512"
+                          height="512"
+                          draggable="false"
+                          class="h-full w-full object-contain select-none"
+                        />
+                      </div>
+                      <figcaption class="flex items-center justify-between gap-2 bg-[var(--text)] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[var(--paper)] uppercase">
+                        <span class="truncate">{t.nombre}</span>
+                        <span aria-hidden="true">{pad(i + 1)}</span>
+                      </figcaption>
+                    </figure>
+                  ) : (
+                    <div class="pronto flex h-full flex-col">
+                      <div class="pronto-face grid aspect-square place-items-center p-4 text-center">
+                        <div class="grid w-full place-items-center gap-2 border-2 border-dashed border-current px-2 py-6">
+                          <span class="text-[clamp(1.7rem,3.2vw,2.3rem)] leading-[0.85] uppercase">Próxima-<br />mente</span>
+                          <span class="font-mono text-[10px] font-bold tracking-[0.18em] uppercase">Expositor por confirmar</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between gap-2 bg-[var(--text)] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[var(--paper)] uppercase">
+                        <span>Por anunciar</span>
+                        <span aria-hidden="true">{pad(i + 1)}</span>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    padding: 2px 10px 12px 2px; /* aire para la sombra offset */
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    position: relative;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  /* Mientras deriva sola, el snap no debe pelear con el avance sub-píxel */
+  .track.is-drifting {
+    scroll-snap-type: none;
+  }
+  .track:focus-visible {
+    outline: 3px dashed var(--text);
+    outline-offset: 4px;
+  }
+
+  .card {
+    flex: 0 0 auto;
+    width: clamp(168px, 44vw, 232px);
+    scroll-snap-align: start;
+    border: 3px solid var(--text);
+    background: var(--field);
+    box-shadow: 6px 6px 0 var(--text);
+  }
+
+  /* Tarjeta "Próximamente": bloque de color + trama de puntos tipo riso */
+  .pronto-face {
+    background-color: var(--block);
+    color: var(--on-block);
+    background-image: radial-gradient(color-mix(in oklab, var(--on-block) 26%, transparent) 1.1px, transparent 1.6px);
+    background-size: 9px 9px;
+  }
+  .pronto-face > div {
+    background: var(--block);
+  }
+</style>
+
+<script>
+  // Desplazamiento continuo sobre un scroller nativo (swipe + snap reales en iOS/Android),
+  // con velocidad constante en px/seg: sumar tarjetas alarga el recorrido, no acelera el paso.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  document.querySelectorAll<HTMLElement>("[data-expo-carousel]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-track]");
+    const first = root.querySelector<HTMLElement>("[data-item]");
+    const cloneStart = root.querySelector<HTMLElement>("[data-clone-start]");
+    if (!track || !first || !cloneStart) return;
+
+    const speed = Number(root.dataset.speed) || 34;
+    const holds = new Set<string>();
+    let pos = track.scrollLeft;
+    let last = 0;
+    let raf = 0;
+
+    const setWidth = () => cloneStart.offsetLeft - first.offsetLeft;
+    const step = () => {
+      const items = track.querySelectorAll<HTMLElement>("[data-item]");
+      return items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : first.offsetWidth;
+    };
+    const canLoop = () => track.scrollWidth - track.clientWidth >= setWidth() && setWidth() > 0;
+
+    // Salto invisible entre copias idénticas para que el bucle no tenga fin.
+    const wrap = () => {
+      const w = setWidth();
+      if (w <= 0) return;
+      if (track.scrollLeft >= w) track.scrollLeft -= w;
+    };
+
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = last ? Math.min(t - last, 64) / 1000 : 0;
+      last = t;
+      const w = setWidth();
+      pos += speed * dt;
+      if (pos >= w) pos -= w;
+      track.scrollLeft = pos;
+    };
+
+    const update = () => {
+      const run = holds.size === 0 && !reduce.matches && canLoop();
+      if (run && !raf) {
+        pos = track.scrollLeft;
+        last = 0;
+        track.classList.add("is-drifting");
+        raf = requestAnimationFrame(tick);
+      } else if (!run && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const hold = (k: string) => {
+      holds.add(k);
+      update();
+    };
+    const timers = new Map<string, number>();
+    const release = (k: string, delay = 0) => {
+      window.clearTimeout(timers.get(k));
+      if (!delay) {
+        holds.delete(k);
+        update();
+        return;
+      }
+      timers.set(
+        k,
+        window.setTimeout(() => {
+          holds.delete(k);
+          update();
+        }, delay),
+      );
+    };
+    // Interacción directa: devolvemos el snap para que el gesto aterrice en una tarjeta.
+    const takeOver = (k: string) => {
+      window.clearTimeout(timers.get(k));
+      track.classList.remove("is-drifting");
+      hold(k);
+    };
+
+    // Hover (solo mouse real) pausa sin re-snapear para no dar saltos.
+    root.addEventListener("mouseenter", () => finePointer.matches && hold("hover"));
+    root.addEventListener("mouseleave", () => release("hover"));
+
+    // Toque / arrastre
+    track.addEventListener("pointerdown", () => takeOver("touch"), { passive: true });
+    track.addEventListener("touchstart", () => takeOver("touch"), { passive: true });
+    const endTouch = () => release("touch", 2800);
+    track.addEventListener("pointerup", endTouch, { passive: true });
+    track.addEventListener("pointercancel", endTouch, { passive: true });
+    track.addEventListener("touchend", endTouch, { passive: true });
+
+    // Teclado
+    root.addEventListener("focusin", () => takeOver("focus"));
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) release("focus", 1500);
+    });
+
+    // Flechas: rodean el bucle en ambos sentidos.
+    const go = (dir: 1 | -1) => {
+      takeOver("manual");
+      const w = setWidth();
+      const s = step();
+      // Normalizar a la copia original y, si hace falta, saltar a la siguiente.
+      if (track.scrollLeft >= w) track.scrollLeft -= w;
+      if (dir === -1 && track.scrollLeft - s < 0) track.scrollLeft += w;
+      track.scrollBy({ left: dir * s, behavior: reduce.matches ? "auto" : "smooth" });
+      release("manual", 3200);
+    };
+    root.querySelector("[data-next]")?.addEventListener("click", () => go(1));
+    root.querySelector("[data-prev]")?.addEventListener("click", () => go(-1));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") (e.preventDefault(), go(1));
+      if (e.key === "ArrowLeft") (e.preventDefault(), go(-1));
+    });
+
+    // Al terminar un scroll manual, recolocar en la copia original.
+    let endTimer = 0;
+    const onScrollEnd = () => {
+      if (raf) return;
+      wrap();
+      pos = track.scrollLeft;
+    };
+    if ("onscrollend" in window) track.addEventListener("scrollend", onScrollEnd);
+    else
+      track.addEventListener(
+        "scroll",
+        () => {
+          window.clearTimeout(endTimer);
+          endTimer = window.setTimeout(onScrollEnd, 140);
+        },
+        { passive: true },
+      );
+
+    // Ahorro: no animar fuera de pantalla ni con la pestaña oculta.
+    new IntersectionObserver(([e]) => (e.isIntersecting ? release("offscreen") : hold("offscreen"))).observe(root);
+    document.addEventListener("visibilitychange", () => (document.hidden ? hold("hidden") : release("hidden")));
+    reduce.addEventListener("change", update);
+    window.addEventListener("resize", () => {
+      pos = track.scrollLeft;
+    });
+
+    update();
+  });
+</script>

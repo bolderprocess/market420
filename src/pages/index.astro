@@ -5,6 +5,7 @@ import ThemeSwitcher from "../components/ThemeSwitcher.astro";
 import CheckerBand from "../components/CheckerBand.astro";
 import ChainBand from "../components/ChainBand.astro";
 import Tally from "../components/Tally.astro";
+import ExpositoresCarousel from "../components/ExpositoresCarousel.astro";
 import TicketPass from "../components/TicketPass";
 
 const categorias = ["Productos", "Accesorios", "Arte", "Pizza", "Refrescos"];
@@ -173,6 +174,9 @@ const description =
           recorre los puestos y apoya lo local.
         </p>
       </section>
+
+      <!-- ── Expositores: se leen solos desde /public/logos-expositores ── -->
+      <ExpositoresCarousel proximamenteCount={6} />
 
       <!-- ── Entrada liberada ──────────────────────────────── -->
       <div class="zigzag zigzag--up"></div>
