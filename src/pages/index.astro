@@ -164,9 +164,8 @@ const og = await getImage({ src: afiche, width: 1200, format: "jpg", quality: 80
     <main id="top">
       <KnitBand pattern="fairisle" stitch={12} class="fade-in mt-3" />
 
-      <!-- ── Hero: capas (trama profunda → motivos → contenido en relieve) ── -->
+      <!-- ── Hero: capas (trama del html → motivos → contenido en relieve) ── -->
       <div class="hero relative isolate">
-        <div class="hero-weave" aria-hidden="true"></div>
         <FloatingMotifs items={heroFloaters} />
         <section
           aria-labelledby="titulo"
