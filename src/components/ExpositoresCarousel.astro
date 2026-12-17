@@ -8,13 +8,11 @@ import path from "node:path";
 interface Props {
   /** Tarjetas "Próximamente" al final de la lista. Bájalo a medida que lleguen logos. */
   proximamenteCount?: number;
-  /** Número del encabezado de sección (01–04 lo usan los datos del evento). */
-  numero?: string;
   /** Velocidad del desplazamiento continuo, en px/seg. Constante → no se acelera al sumar logos. */
   velocidad?: number;
 }
 
-const { proximamenteCount = 6, numero = "05", velocidad = 34 } = Astro.props;
+const { proximamenteCount = 6, velocidad = 34 } = Astro.props;
 
 const CARPETA = "logos-expositores";
 const EXT = /\.(png|jpe?g|webp|svg)$/i;
@@ -24,7 +22,7 @@ try {
   archivos = fs
     .readdirSync(path.join(process.cwd(), "public", CARPETA))
     .filter((f) => EXT.test(f) && !f.startsWith("."))
-    .sort((a, b) => { const isFirst = (s) => /planta[-_ ]?medica/i.test(s); if (isFirst(a) && !isFirst(b)) return -1; if (!isFirst(a) && isFirst(b)) return 1; return a.localeCompare(b, "es", { sensitivity: "base", numeric: true }); });
+    .sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base", numeric: true }));
 } catch {
   archivos = [];
 }
@@ -42,19 +40,18 @@ const nombreDesde = (archivo: string) =>
 // Instagram por expositor. Clave = nombre normalizado (minúsculas, sin guiones/espacios, sin "logo").
 // Un logo nuevo sin entrada aquí se muestra igual, como tarjeta estática.
 const INSTAGRAM: Record<string, string> = {
-  "laplantamedica": "https://www.instagram.com/la.planta.medica/",
   "romimigrante": "https://www.instagram.com/romi.migrante/",
   "ramamigrante": "https://www.instagram.com/romi.migrante/",
-  "cervezalaleon": "https://www.instagram.com/laleon.cl/",
-  "laleon": "https://www.instagram.com/laleon.cl/",
-  "moni": "https://www.instagram.com/pazdelcarmenveliz/",
   bolderprocess: "https://www.instagram.com/bolderprocess",
   ctmseeds: "https://www.instagram.com/ctmseeds.cl/",
   cuatroveintegrados: "https://www.instagram.com/cuatroveintegrados/",
-  flamepapers: "https://www.instagram.com/flamepapers/",
   lanancypizza: "https://www.instagram.com/pizza.lanancy/",
   pizzalanancy: "https://www.instagram.com/pizza.lanancy/",
   solucioneskruger: "https://www.instagram.com/solucioneskruger/",
+  tregul: "https://www.instagram.com/tregul_cervezadeautor/",
+  pronoiaspa: "https://www.instagram.com/pronoiaspa/",
+  stripper: "https://www.instagram.com/stripper_o2/",
+  toyhigh: "https://www.instagram.com/toyhigh_chile/",
 };
 const clave = (archivo: string) =>
   archivo
@@ -91,28 +88,28 @@ const copias = [0, 1, 2];
   tarjetas.length > 0 && (
     <section
       aria-labelledby="expositores-titulo"
-      class="mx-auto max-w-[1440px] px-3 pb-14 sm:px-6 sm:pb-20"
+      id="expositores"
+      class="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 sm:py-24"
       data-expo-carousel
       data-speed={velocidad}
     >
-      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t-[3px] border-[var(--text)] pt-6">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
         <div class="min-w-0">
-          <p class="font-mono text-xs font-bold tracking-[0.25em] uppercase">{numero} / Expositores</p>
-          <h2 id="expositores-titulo" class="mt-2 text-[clamp(3rem,9vw,6.5rem)] leading-[0.82] text-[var(--ink)] uppercase">
+          <h2 id="expositores-titulo" class="knit-text font-display text-[clamp(2.4rem,8vw,5rem)] leading-[0.95] uppercase">
             Expositores
           </h2>
-          <p class="mt-3 max-w-xl font-mono text-sm leading-relaxed sm:text-base">
+          <p class="mt-4 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
             {pendientes > 0
               ? `${pad(confirmados)} marcas confirmadas y el line-up sigue sumando: pronto anunciamos ${pendientes} más.`
-              : `${pad(confirmados)} marcas confirmadas para el domingo. Ven a conocerlas.`}
+              : `${pad(confirmados)} marcas confirmadas para el domingo. Ven a conocerlas y llévate regalos originales.`}
           </p>
         </div>
         <div class="flex gap-2" role="group" aria-label="Navegar expositores">
-          <button type="button" class="ticket-btn ticket-btn--sm press !w-[52px] !px-0" data-prev aria-label="Expositor anterior">
-            <span aria-hidden="true">&lt;</span>
+          <button type="button" class="btn btn--ghost btn--sm !w-[50px] !px-0" data-prev aria-label="Expositor anterior">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
           </button>
-          <button type="button" class="ticket-btn ticket-btn--sm press !w-[52px] !px-0" data-next aria-label="Expositor siguiente">
-            <span aria-hidden="true">&gt;</span>
+          <button type="button" class="btn btn--ghost btn--sm !w-[50px] !px-0" data-next aria-label="Expositor siguiente">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
           </button>
         </div>
       </div>
@@ -142,7 +139,7 @@ const copias = [0, 1, 2];
                         : {};
                       return (
                         <Tag class:list={["flex h-full flex-col", t.url && "card-link"]} {...linkAttrs}>
-                          <div class="grid aspect-square place-items-center bg-[var(--field)] p-5 sm:p-6">
+                          <div class="logo-face seam grid aspect-square place-items-center p-7 sm:p-8">
                             <img
                               src={t.src}
                               alt={t.url ? "" : `Logo de ${t.nombre}`}
@@ -154,15 +151,15 @@ const copias = [0, 1, 2];
                               class="h-full w-full object-contain select-none"
                             />
                           </div>
-                          <div class="grid gap-0.5 bg-[var(--text)] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[var(--paper)] uppercase">
+                          <div class="card-label grid gap-0.5 px-3.5 py-2.5 text-[12px] font-semibold tracking-[0.06em] uppercase">
                             <span class="flex items-center justify-between gap-2">
                               <span class="truncate">{t.nombre}</span>
-                              <span aria-hidden="true">{pad(i + 1)}</span>
+                              <span aria-hidden="true" class="tabular-nums opacity-70">{pad(i + 1)}</span>
                             </span>
                             {t.usuario && (
                               <span class="flex items-center gap-1 truncate text-[10px] tracking-[0.06em] normal-case opacity-80" aria-hidden="true">
                                 <span class="truncate">{t.usuario}</span>
-                                <span class="ext">↗</span>
+                                <svg class="ext" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
                               </span>
                             )}
                           </div>
@@ -171,15 +168,15 @@ const copias = [0, 1, 2];
                     })()
                   ) : (
                     <div class="pronto flex h-full flex-col">
-                      <div class="pronto-face grid aspect-square place-items-center p-4 text-center">
-                        <div class="grid w-full place-items-center gap-2 border-2 border-dashed border-current px-2 py-6">
-                          <span class="text-[clamp(1.7rem,3.2vw,2.3rem)] leading-[0.85] uppercase">Próxima-<br />mente</span>
-                          <span class="font-mono text-[10px] font-bold tracking-[0.18em] uppercase">Expositor por confirmar</span>
+                      <div class="pronto-face seam grid aspect-square place-items-center p-6 text-center">
+                        <div class="grid place-items-center gap-3">
+                          <span class="font-display text-[clamp(1rem,2.2vw,1.3rem)] leading-[1.05] uppercase">Próxima-<br />mente</span>
+                          <span class="text-[11px] font-semibold tracking-[0.08em] uppercase opacity-85">Expositor por confirmar</span>
                         </div>
                       </div>
-                      <div class="flex items-center justify-between gap-2 bg-[var(--text)] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[var(--paper)] uppercase">
+                      <div class="card-label flex items-center justify-between gap-2 px-3.5 py-2.5 text-[12px] font-semibold tracking-[0.06em] uppercase">
                         <span>Por anunciar</span>
-                        <span aria-hidden="true">{pad(i + 1)}</span>
+                        <span aria-hidden="true" class="tabular-nums opacity-70">{pad(i + 1)}</span>
                       </div>
                     </div>
                   )}
@@ -201,7 +198,7 @@ const copias = [0, 1, 2];
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 2px;
-    padding: 2px 10px 12px 2px; /* aire para la sombra offset */
+    padding: 6px 10px 28px 2px; /* aire para el levantado y la sombra */
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-x pan-y;
@@ -215,24 +212,41 @@ const copias = [0, 1, 2];
     scroll-snap-type: none;
   }
   .track:focus-visible {
-    outline: 3px dashed var(--text);
+    outline: 2px dashed var(--focus);
     outline-offset: 4px;
   }
 
   .card {
     flex: 0 0 auto;
-    width: clamp(168px, 44vw, 232px);
+    width: clamp(170px, 44vw, 236px);
     scroll-snap-align: start;
-    border: 3px solid var(--text);
+    border-radius: 18px;
+    overflow: hidden;
     background: var(--field);
-    box-shadow: 6px 6px 0 var(--text);
+    color: var(--field-text);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.2),
+      0 14px 28px -18px rgb(0 0 0 / 0.65);
+  }
+  .logo-face {
+    --seam-inset: 8px;
+    --seam-radius: 12px;
+    background-color: var(--field);
+    background-image: var(--knit-light);
+    background-size: 12px 12px;
+  }
+  .card-label {
+    background-color: var(--stub);
+    background-image: var(--knit-dark);
+    background-size: 10px 10px;
+    color: var(--on-stub);
   }
 
-  /* Tarjeta enlazada: hover = la tarjeta "se levanta" de su sombra; press = se imprime */
+  /* Tarjeta enlazada: hover = el parche se levanta; press = se aprieta contra la lana */
   .card:has(.card-link) {
     transition:
-      transform 160ms var(--ease-out),
-      box-shadow 160ms var(--ease-out);
+      transform 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
   }
   .card-link {
     color: inherit;
@@ -240,37 +254,49 @@ const copias = [0, 1, 2];
     -webkit-touch-callout: none;
     outline: none;
   }
+  .card-link img {
+    transition: transform 240ms var(--ease-out);
+  }
   .card-link .ext {
-    display: inline-block;
+    flex: none;
     transition: transform 160ms var(--ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
     .card:has(.card-link:hover) {
-      transform: translate(-2px, -2px);
-      box-shadow: 9px 9px 0 var(--text);
+      transform: translateY(-4px) rotate(-0.6deg);
+      box-shadow:
+        0 1px 0 rgb(0 0 0 / 0.2),
+        0 22px 36px -18px rgb(0 0 0 / 0.75);
+    }
+    .card-link:hover img {
+      transform: scale(1.04);
     }
     .card-link:hover .ext {
       transform: translate(2px, -2px);
     }
   }
   .card:has(.card-link:active) {
-    transform: translate(3px, 3px);
-    box-shadow: 3px 3px 0 var(--text);
+    transform: scale(0.97);
   }
   .card:has(.card-link:focus-visible) {
-    outline: 3px dashed var(--text);
+    outline: 2px dashed var(--focus);
     outline-offset: 5px;
   }
 
-  /* Tarjeta "Próximamente": bloque de color + trama de puntos tipo riso */
+  /* Tarjeta "Próximamente": lana del tema con pespunte */
   .pronto-face {
-    background-color: var(--block);
-    color: var(--on-block);
-    background-image: radial-gradient(color-mix(in oklab, var(--on-block) 26%, transparent) 1.1px, transparent 1.6px);
-    background-size: 9px 9px;
+    --seam-inset: 8px;
+    --seam-radius: 12px;
+    background-color: var(--panel);
+    background-image: var(--knit);
+    background-size: 12px 12px;
+    color: var(--text);
   }
-  .pronto-face > div {
-    background: var(--block);
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card-link img {
+      transition: none !important;
+    }
   }
 </style>
 

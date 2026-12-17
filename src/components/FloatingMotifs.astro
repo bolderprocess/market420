@@ -1,0 +1,151 @@
+---
+// Motivos del afiche flotando como atmósfera: siempre detrás del contenido,
+// sin eventos de puntero y sólo con transform/opacity.
+// Dos capas por motivo: .floater (parallax, lo mueve JS) y .bob (flotación, CSS).
+import KnitMotif from "./KnitMotif.astro";
+import type { MotifName } from "../lib/knit";
+
+export interface Floater {
+  motif: MotifName;
+  /** Posición en % del contenedor. */
+  x: number;
+  y: number;
+  /** Ancho en px (escritorio). En móvil se reduce al 60%. */
+  size: number;
+  opacity?: number;
+  /** Fuerza del parallax: 0 = fijo al contenido, 0.2 = se queda atrás. */
+  depth?: number;
+  rot?: number;
+  /** Segundos por ciclo de flotación. */
+  dur?: number;
+  delay?: number;
+  /** Ocultar en pantallas < 640px. */
+  desktopOnly?: boolean;
+}
+
+interface Props {
+  items: Floater[];
+  class?: string;
+}
+const { items, class: cls = "" } = Astro.props;
+---
+
+<div class:list={["floaters", cls]} aria-hidden="true">
+  {
+    items.map((f, i) => (
+      <div
+        class:list={["floater", f.desktopOnly && "max-sm:hidden"]}
+        data-depth={f.depth ?? 0.12}
+        style={`left:${f.x}%;top:${f.y}%;--w:${f.size}px;--o:${f.opacity ?? 0.3};--r:${f.rot ?? 0}deg;--dur:${f.dur ?? 9}s;--fd:${f.delay ?? i * -1.7}s;--in:${500 + i * 60}ms`}
+      >
+        <div class="bob">
+          <KnitMotif name={f.motif} class="w-full" />
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .floaters {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    pointer-events: none;
+    user-select: none;
+  }
+  .floater {
+    position: absolute;
+    width: calc(var(--w) * 0.6);
+    translate: -50% -50%;
+    opacity: var(--o);
+    will-change: transform;
+    /* Decoración: sólo aparece, no viaja. */
+    animation: floater-in 900ms ease both;
+    animation-delay: var(--in);
+  }
+  @media (min-width: 640px) {
+    .floater {
+      width: var(--w);
+    }
+  }
+  @keyframes floater-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Flotación orgánica: tres puntos de paso con rotación, ida y vuelta (sin saltos). */
+  .bob {
+    rotate: var(--r);
+    animation: bob var(--dur) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+    animation-delay: var(--fd);
+    filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.35));
+  }
+  @keyframes bob {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    35% {
+      transform: translate3d(6px, -12px, 0) rotate(4deg);
+    }
+    70% {
+      transform: translate3d(-5px, -4px, 0) rotate(-3deg);
+    }
+    100% {
+      transform: translate3d(3px, -16px, 0) rotate(2deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .floater {
+      will-change: auto;
+    }
+    .bob {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Parallax: un solo listener de scroll compartido por todas las instancias.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const w = window as unknown as { __m420Parallax?: boolean };
+  if (!w.__m420Parallax) {
+    w.__m420Parallax = true;
+    let els: { el: HTMLElement; depth: number; box: HTMLElement }[] = [];
+    let queued = false;
+    const collect = () => {
+      els = [...document.querySelectorAll<HTMLElement>(".floater")].map((el) => ({
+        el,
+        depth: Number(el.dataset.depth) || 0,
+        box: el.parentElement as HTMLElement,
+      }));
+    };
+    const frame = () => {
+      queued = false;
+      if (reduce.matches) return;
+      const vh = innerHeight;
+      for (const { el, depth, box } of els) {
+        const r = box.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) continue;
+        // Desplazamiento relativo al centro de la pantalla: los motivos "se quedan atrás".
+        const off = (r.top + r.height / 2 - vh / 2) * depth;
+        el.style.transform = `translate3d(0, ${off.toFixed(1)}px, 0)`;
+      }
+    };
+    const onScroll = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(frame);
+      }
+    };
+    collect();
+    frame();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll, { passive: true });
+    reduce.addEventListener("change", () => {
+      if (reduce.matches) els.forEach(({ el }) => (el.style.transform = ""));
+      else onScroll();
+    });
+  }
+</script>

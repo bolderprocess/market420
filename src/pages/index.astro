@@ -1,224 +1,546 @@
 ---
 import "../styles/global.css";
-import ThemedImg from "../components/ThemedImg.astro";
+import { Picture, getImage } from "astro:assets";
 import ThemeSwitcher from "../components/ThemeSwitcher.astro";
-import CheckerBand from "../components/CheckerBand.astro";
-import ChainBand from "../components/ChainBand.astro";
-import Tally from "../components/Tally.astro";
+import KnitBand from "../components/KnitBand.astro";
+import KnitMotif from "../components/KnitMotif.astro";
 import ExpositoresCarousel from "../components/ExpositoresCarousel.astro";
 import TicketPass from "../components/TicketPass";
+import FloatingMotifs, { type Floater } from "../components/FloatingMotifs.astro";
+import SmokeCanvas from "../components/SmokeCanvas.astro";
+import afiche from "../assets/afiche-market420-navidad.jpg";
+import aficheMakeArt from "../assets/afiche-make-art.jpg";
+import type { MotifName } from "../lib/knit";
 
-const categorias = ["Productos", "Accesorios", "Arte", "Pizza", "Refrescos"];
-const datos = [
-  { k: "Fecha", v: "Domingo 06 de diciembre" },
-  { k: "Horario", v: "12:00 a 20:00 hrs." },
-  { k: "Lugar", v: "Espacio ELEVA / Madrid 1142, esquina Matta.", nota: "(Entre estaciones de metro Irarrázaval y Matta)" },
-  { k: "Acceso", v: "Entrada liberada", nota: "Previa inscripción gratuita" },
+const SITE = "https://www.market420.cl";
+const LUGAR = "Club Eleva — Madrid 1141, Santiago";
+const MAPS = "https://www.google.com/maps/search/?api=1&query=Madrid+1141%2C+Santiago%2C+Chile";
+
+const habra: { label: string; motif: MotifName }[] = [
+  { label: "Pizza", motif: "pizza" },
+  { label: "Refrescos", motif: "mug" },
+  { label: "Productos", motif: "gift" },
+  { label: "Accesorios", motif: "star" },
+  { label: "Charlas", motif: "leaf" },
+  { label: "Música", motif: "note" },
+  { label: "Amigos", motif: "tree" },
 ];
-const title = "Market 420 · Feria de Oficios y Emprendimientos · Dom 06 dic";
+
+// Titular letra por letra. Retrasos con huecos decrecientes (ola, no metrónomo):
+// MARKET entra como una pasada de aguja; "420" llega pegado como segundo golpe.
+const titulo = ["Market", "420"];
+const delays = [0, 60, 112, 158, 198, 232, 300, 338, 370];
+let letra = 0;
+
+// Motivos del afiche flotando: bordes del hero, lejos del bloque de texto en móvil.
+const heroFloaters: Floater[] = [
+  { motif: "skull", x: 4, y: 12, size: 74, opacity: 0.32, depth: 0.16, rot: -8, dur: 9 },
+  { motif: "ganja", x: 94, y: 8, size: 82, opacity: 0.34, depth: 0.22, rot: 10, dur: 11 },
+  { motif: "eye", x: 50, y: 4, size: 66, opacity: 0.22, depth: 0.1, dur: 8, desktopOnly: true },
+  { motif: "ganja", x: 3, y: 74, size: 64, opacity: 0.26, depth: 0.2, rot: -14, dur: 10, desktopOnly: true },
+  { motif: "eye", x: 95, y: 62, size: 58, opacity: 0.3, depth: 0.14, rot: 6, dur: 7.5 },
+  { motif: "skull", x: 56, y: 94, size: 52, opacity: 0.22, depth: 0.24, rot: 12, dur: 10, desktopOnly: true },
+];
+const midFloaters: Floater[] = [
+  { motif: "eye", x: 92, y: 18, size: 60, opacity: 0.26, depth: 0.18, rot: -6, dur: 8.5 },
+  { motif: "ganja", x: 6, y: 70, size: 70, opacity: 0.24, depth: 0.22, rot: 8, dur: 10.5 },
+  { motif: "skull", x: 97, y: 86, size: 54, opacity: 0.2, depth: 0.12, rot: -10, dur: 9, desktopOnly: true },
+];
+const faqFloaters: Floater[] = [
+  { motif: "skull", x: 3, y: 10, size: 58, opacity: 0.22, depth: 0.16, rot: 9, dur: 9.5, desktopOnly: true },
+  { motif: "ganja", x: 96, y: 40, size: 66, opacity: 0.22, depth: 0.2, rot: -12, dur: 11 },
+  { motif: "eye", x: 8, y: 88, size: 54, opacity: 0.24, depth: 0.14, dur: 8 },
+];
+
+const datos = [
+  { k: "Fecha", v: "Dom 20 dic", nota: "Domingo 20 de diciembre de 2026" },
+  { k: "Horario", v: "12 — 20 h", nota: "De 12:00 a 20:00 hrs" },
+  { k: "Lugar", v: "Club Eleva", nota: "Madrid 1141, Santiago", href: MAPS },
+  { k: "Acceso", v: "Liberada", nota: "Con pase QR gratuito generado en la web" },
+];
+
+const faq = [
+  {
+    q: "¿La entrada tiene costo?",
+    a: "No. La entrada es liberada: sólo inscríbete con tu nombre y email para recibir tu pase QR gratuito.",
+  },
+  {
+    q: "¿Cómo recibo mi pase?",
+    a: "Al inscribirte te enviamos un correo con tu código QR y un código de acceso (M420-XXXXX). Muéstralo en la puerta y el staff lo valida.",
+  },
+  {
+    q: "¿Y si no tengo señal al llegar?",
+    a: "Saca un pantallazo del correo apenas te llegue. El staff puede escanear el QR desde la imagen o ingresar el código a mano.",
+  },
+  {
+    q: "¿Puedo inscribir a mis amigos?",
+    a: "Sí. Cada persona necesita su propio pase con su email: después de inscribirte, usa «Inscribir a otra persona».",
+  },
+  {
+    q: "¿Qué voy a encontrar?",
+    a: "Pizza, refrescos, productos y accesorios, charlas y música. Un buen lugar para encontrar regalos originales antes de Navidad.",
+  },
+  {
+    q: "¿Dónde y a qué hora?",
+    a: `En ${LUGAR}. Domingo 20 de diciembre, de 12:00 a 20:00 hrs.`,
+  },
+];
+
+const title = "Market 420 · Edición Navidad · Dom 20 dic · Club Eleva";
 const description =
-  "Market 420 — Feria de Oficios y Emprendimientos · C4NN4 & Friends. Domingo 06 de diciembre, 12:00 a 20:00 hrs. en Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta). Productos, accesorios, arte, pizza y refrescos. Entrada liberada con inscripción gratuita.";
+  "Market 420 Edición Navidad. Domingo 20 de diciembre de 2026, 12:00 a 20:00 hrs en Club Eleva — Madrid 1141, Santiago. Pizza, refrescos, productos, accesorios, charlas y música. Entrada liberada con pase QR gratuito.";
+const og = await getImage({ src: afiche, width: 1200, format: "jpg", quality: 80 });
 ---
 
 <!doctype html>
-<html lang="es-CL" data-theme="morado">
+<html lang="es-CL" data-theme="carbon">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>
       try {
         const t = localStorage.getItem("m420-theme");
-        if (t === "morado" || t === "rosado" || t === "verde") document.documentElement.dataset.theme = t;
+        if (t === "carbon" || t === "pino" || t === "lana") document.documentElement.dataset.theme = t;
       } catch {}
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#7e67ff" />
-    <link rel="canonical" href="https://www.market420.cl/" />
+    <meta name="theme-color" content="#262524" />
+    <link rel="canonical" href={`${SITE}/`} />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href="/fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content="https://www.market420.cl/" />
-    <meta property="og:image" content="https://www.market420.cl/header-morado.png" />
+    <meta property="og:url" content={`${SITE}/`} />
+    <meta property="og:image" content={new URL(og.src, SITE).href} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Space+Mono:wght@400;700&display=swap"
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Event",
+        name: "Market 420 · Edición Navidad",
+        startDate: "2026-12-20T12:00:00-03:00",
+        endDate: "2026-12-20T20:00:00-03:00",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled",
+        location: {
+          "@type": "Place",
+          name: "Club Eleva",
+          address: { "@type": "PostalAddress", streetAddress: "Madrid 1141", addressLocality: "Santiago", addressCountry: "CL" },
+        },
+        description,
+        isAccessibleForFree: true,
+        image: [new URL(og.src, SITE).href],
+        organizer: [{ "@type": "Organization", name: "Market 420", url: SITE }],
+      })}
     />
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Event",
-      name: "Market 420 · Feria de Oficios y Emprendimientos",
-      startDate: "2026-12-06T12:00:00-03:00",
-      endDate: "2026-12-06T20:00:00-03:00",
-      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      location: { "@type": "Place", name: "Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)" },
-      description,
-      isAccessibleForFree: true,
-      organizer: [{ "@type": "Organization", name: "C4NN4 & Friends" }],
-    })} />
   </head>
 
-  <body class="riso">
-    <a href="#entrada" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-[var(--text)] focus:p-3 focus:text-[var(--paper)]">
+  <body>
+    <a
+      href="#entrada"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-lg focus:bg-[var(--text)] focus:p-3 focus:text-[var(--paper)]"
+    >
       Ir a la inscripción
     </a>
 
     <!-- ── Barra superior ─────────────────────────────────── -->
-    <header class="sticky top-0 z-50 bg-[var(--paper)]">
-      <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-3 py-2 sm:px-6">
-        <a href="#top" class="press flex items-center gap-3" aria-label="Market 420, inicio">
-          <ThemedImg kind="logo" alt="Market 420" class="h-12 w-12 sm:h-14 sm:w-14" />
-          <span class="hidden font-mono text-[11px] leading-tight font-bold tracking-[0.18em] uppercase lg:block">
-            www.market420.cl<br />Dom 06.12 · Espacio Eleva
-          </span>
+    <header class="knit sticky top-0 z-50 border-b-2 border-dashed border-[color-mix(in_oklab,var(--text)_30%,transparent)] bg-[var(--paper)]">
+      <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <a href="#top" class="press flex items-baseline gap-2.5 rounded-md" aria-label="Market 420, inicio">
+          <span class="knit-text font-display text-[1.45rem] leading-none uppercase sm:text-[1.7rem]">M420</span>
+          <span class="hidden text-xs font-semibold tracking-[0.1em] text-[var(--muted)] uppercase sm:inline">Ed. Navidad</span>
         </a>
         <div class="flex items-center gap-2 sm:gap-3">
           <ThemeSwitcher />
-          <a href="#entrada" class="ticket-btn press hidden !min-h-[52px] !text-xl md:inline-flex">Entrada gratis</a>
+          <a href="#entrada" class="btn btn--sm hidden sm:inline-flex" data-reserve>Reservar cupo</a>
         </div>
       </div>
-      <div class="zigzag zigzag--up"></div>
     </header>
 
     <main id="top">
-      <!-- ── Bajada (banda superior del afiche) ─────────── -->
-      <section class="bg-[var(--block)] text-[var(--on-block-display)]">
-        <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 pt-3 pb-4 sm:px-6">
-          <p class="rise text-[clamp(1.6rem,4.6vw,4rem)] leading-none uppercase">Feria de Oficios y Emprendimientos</p>
-          <p class="rise text-[clamp(1rem,1.8vw,1.6rem)] leading-[0.85] uppercase" style="--d:60ms">C4NN4 &amp;<br class="hidden sm:block" /> Friends</p>
-        </div>
-      </section>
+      <KnitBand pattern="fairisle" stitch={12} class="fade-in mt-3" />
 
-      <!-- ── Hero ─────────────────────────────────────────── -->
-      <section aria-labelledby="titulo" class="mx-auto max-w-[1440px]">
-        <p class="rise flex items-center justify-center gap-3 px-3 py-4 text-[clamp(1rem,2.6vw,2rem)] tracking-[0.3em] text-[var(--text)] uppercase sm:gap-5" style="--d:40ms">
-          <span class="hidden items-center gap-3 sm:flex"><Tally /><Tally /></span><Tally />
-          <time datetime="2026-12-06">Domingo 06 de diciembre</time>
-          <Tally /><span class="hidden items-center gap-3 sm:flex"><Tally /><Tally /></span>
-        </p>
-
-        <h1 id="titulo" class="sr-only">Market 420 — Feria de Oficios y Emprendimientos</h1>
-
-        <!-- Escritorio: header oficial completo -->
-        <div class="reveal-banner hidden md:block" style="--d:90ms">
-          <ThemedImg kind="header" alt="Market 420 junto a la grilla de íconos del afiche: ojo, hoja, gota, pizza, mano, humo, serpiente y fuego" class="h-auto w-full" priority />
-        </div>
-
-        <!-- Móvil: el mismo header recortado en dos módulos -->
-        <div class="reveal-banner md:hidden" style="--d:90ms">
-          <div class="aspect-[724/600] overflow-hidden">
-            <ThemedImg kind="header" alt="Market 420" class="h-full w-full object-cover object-left" priority />
-          </div>
-          <div class="aspect-[1196/600] overflow-hidden">
-            <ThemedImg kind="header" alt="" class="h-full w-full object-cover object-right" />
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Damero + cadena + qué habrá ───────────────────── -->
-      <CheckerBand />
-      <ChainBand id="chain-a" />
-
-      <section aria-label="Qué habrá" class="marquee-wrap overflow-hidden py-3 sm:py-4">
-        <h2 class="sr-only">Qué habrá: productos, accesorios, arte, pizza y refrescos</h2>
-        <div class="marquee text-[clamp(2.4rem,7vw,5.5rem)] leading-none text-[var(--ink)] uppercase" aria-hidden="true">
-          {
-            [0, 1].map(() => (
-              <div class="flex shrink-0 items-center">
-                {[...categorias, ...categorias].map((c) => (
-                  <span class="flex items-center">
-                    <span class="px-5 sm:px-8">{c}</span>
-                    <svg viewBox="0 0 24 24" class="h-[0.5em] w-[0.5em]" fill="currentColor">
-                      <path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" />
-                    </svg>
+      <!-- ── Hero: capas (trama profunda → motivos → contenido en relieve) ── -->
+      <div class="hero relative isolate">
+        <div class="hero-weave" aria-hidden="true"></div>
+        <FloatingMotifs items={heroFloaters} />
+        <section
+          aria-labelledby="titulo"
+          class="relative z-10 mx-auto grid max-w-[1280px] gap-12 px-4 pt-8 pb-16 sm:px-6 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16 lg:pt-16 lg:pb-24"
+        >
+          <div class="min-w-0">
+            <h1 id="titulo" class="hero-title font-display leading-[0.92] uppercase" data-hero-title>
+              <span class="sr-only">Market 420 — Edición Navidad</span>
+              {
+                titulo.map((linea, l) => (
+                  <span class="hero-line block text-[clamp(3.4rem,16vw,6.6rem)]" aria-hidden="true">
+                    {[...linea].map((ch) => {
+                      const i = letra++;
+                      return (
+                        <span class="ltr" style={`--d:${delays[i]}ms;--g:${1300 + i * 70}ms`}>
+                          <span class="lt-face knit-text" data-l={ch} style={l === 1 ? "--c:var(--display-2)" : undefined}>
+                            {ch}
+                          </span>
+                        </span>
+                      );
+                    })}
                   </span>
-                ))}
+                ))
+              }
+            </h1>
+
+            <p class="rise mt-5 font-display text-[clamp(1.15rem,4.2vw,1.85rem)] leading-tight text-[var(--y-green)] uppercase" style="--d:300ms">
+              <time datetime="2026-12-20T12:00">Domingo 20 de diciembre</time>
+            </p>
+
+            <!-- CTA protagonista: etiqueta tejida cosida al hero -->
+            <div class="cta-patch seam rise mt-7" style="--d:380ms;--rise:18px">
+              <span class="cta-tag" aria-hidden="true">Gratis</span>
+              <p class="cta-kicker">Entrada liberada</p>
+              <p class="cta-title font-display">Reserva tu cupo gratis</p>
+              <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a href="#entrada" class="btn btn--cta" data-reserve>
+                  Reservar mi cupo
+                  <svg class="arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </a>
+                <span class="cta-meta">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path></svg>
+                  Pase QR gratuito en 15 segundos
+                </span>
               </div>
-            ))
-          }
+            </div>
+
+            <p class="rise mt-8 max-w-[46ch] text-lg leading-relaxed text-[var(--muted)] sm:text-xl" style="--d:440ms;--rise:8px">
+              Ven a compartir con tus amigos, encuentra regalos originales y eleva tu fin de semana. Pizza, refrescos, productos y
+              accesorios, charlas y música.
+            </p>
+
+            <ul class="rise mt-6 grid gap-2 text-base font-medium sm:flex sm:flex-wrap sm:gap-x-6" style="--d:480ms;--rise:6px">
+              <li class="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                <span class="tabular-nums">12:00 a 20:00 hrs</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>{LUGAR}</span>
+              </li>
+              <li>
+                <a href="#expositores" class="link font-semibold">Ver expositores</a>
+              </li>
+            </ul>
+          </div>
+
+          <figure class="settle mx-auto w-full max-w-[460px]" style="--d:180ms;--tilt:-2.5deg">
+            <div class="poster">
+              <Picture
+                src={afiche}
+                formats={["avif", "webp"]}
+                widths={[420, 640, 920]}
+                sizes="(min-width: 1024px) 460px, 90vw"
+                alt="Afiche tejido de Market 420: Entrada liberada, este domingo 20 de diciembre. Pizza, refrescos, productos y accesorios. Charlas, música, amigos. Club Eleva / Madrid 1141."
+                loading="eager"
+                fetchpriority="high"
+                class="block h-auto w-full"
+              />
+            </div>
+          </figure>
+        </section>
+      </div>
+
+      <!-- ── Qué habrá: cinta tejida ───────────────────────── -->
+      <section aria-labelledby="habra-titulo" class="knit-panel">
+        <h2 id="habra-titulo" class="sr-only">Qué habrá: pizza, refrescos, productos, accesorios, charlas, música y amigos</h2>
+        <KnitBand pattern="thin" stitch={11} />
+        <div class="marquee-wrap overflow-hidden py-6 sm:py-8">
+          <div class="marquee" aria-hidden="true">
+            {
+              [0, 1].map(() => (
+                <div class="flex shrink-0 items-center">
+                  {[...habra, ...habra].map((h) => (
+                    <span class="flex items-center gap-5 px-5 sm:gap-7 sm:px-7">
+                      <KnitMotif name={h.motif} class="w-10 sm:w-14" />
+                      <span class="font-display text-[clamp(1.6rem,5vw,3rem)] leading-none text-[var(--text)] uppercase">{h.label}</span>
+                    </span>
+                  ))}
+                </div>
+              ))
+            }
+          </div>
         </div>
+        <KnitBand pattern="thin" stitch={11} />
       </section>
 
-      <ChainBand id="chain-b" />
-
-      <!-- ── Datos del evento: grilla modular ──────────────── -->
-      <section aria-labelledby="datos" class="mx-auto max-w-[1440px] px-3 py-10 sm:px-6 sm:py-14">
-        <h2 id="datos" class="sr-only">Datos del evento</h2>
-        <dl class="grid grid-cols-1 border-[3px] border-[var(--text)] sm:grid-cols-2 lg:grid-cols-4">
+      <!-- ── Datos del evento: matriz modular con costuras ─── -->
+      <div class="relative isolate">
+      <FloatingMotifs items={midFloaters} />
+      <section aria-labelledby="datos-titulo" class="relative z-10 mx-auto max-w-[1280px] px-4 pt-16 pb-4 sm:px-6 sm:pt-24">
+        <h2 id="datos-titulo" class="knit-text font-display text-[clamp(2.2rem,7vw,4.4rem)] leading-[0.95] uppercase">Cuándo y dónde</h2>
+        <dl class="datos mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {
-            datos.map((d, i) => (
-              <div
-                class:list={[
-                  "grid min-h-[160px] content-between gap-6 p-5 sm:p-6",
-                  "border-[var(--text)] max-sm:[&:not(:last-child)]:border-b-[3px] sm:max-lg:[&:nth-child(-n+2)]:border-b-[3px] sm:[&:nth-child(odd)]:border-r-[3px] lg:[&:not(:last-child)]:border-r-[3px]",
-                  i % 2 === 0 ? "bg-[var(--block)] text-[var(--on-block)]" : "bg-[var(--paper)] text-[var(--text)]",
-                ]}
-              >
-                <dt class="font-mono text-xs font-bold tracking-[0.25em] uppercase">
-                  0{i + 1} / {d.k}
-                </dt>
-                <dd class="text-[clamp(2rem,3.4vw,2.9rem)] leading-[0.92] uppercase">
-                  {d.v}
-                  {d.nota && <span class="mt-2 block font-mono text-xs tracking-normal normal-case">* {d.nota}</span>}
+            datos.map((d) => (
+              <div class="grid content-between gap-8 p-6 sm:p-7">
+                <dt class="text-sm font-semibold tracking-[0.1em] text-[var(--muted)] uppercase">{d.k}</dt>
+                <dd>
+                  <span class="block font-display text-[clamp(1.7rem,3.2vw,2.3rem)] leading-[1] uppercase">{d.v}</span>
+                  <span class="mt-3 block text-[15px] leading-snug text-[var(--muted)]">{d.nota}</span>
+                  {d.href && (
+                    <a
+                      href={d.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold"
+                    >
+                      Cómo llegar
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                      <span class="sr-only">(abre Google Maps en una pestaña nueva)</span>
+                    </a>
+                  )}
                 </dd>
               </div>
             ))
           }
         </dl>
-        <p class="mt-6 max-w-3xl font-mono text-sm leading-relaxed sm:text-base">
-          Una feria de oficios y emprendimientos hecha a mano: productos, accesorios, arte, pizza y refrescos. Llega con amigos,
-          recorre los puestos y apoya lo local.
-        </p>
       </section>
+      </div>
 
-      <!-- ── Expositores: se leen solos desde /public/logos-expositores ── -->
+      <!-- ── Expositores ───────────────────────────────────── -->
       <ExpositoresCarousel proximamenteCount={2} />
 
+      <!-- ── FAQ + afiche Make Art ─────────────────────────── -->
+      <div class="relative isolate">
+      <FloatingMotifs items={faqFloaters} />
+      <section aria-labelledby="faq-titulo" class="relative z-10 mx-auto grid max-w-[1280px] gap-14 px-4 pb-20 sm:px-6 sm:pb-28 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
+        <div class="min-w-0">
+          <h2 id="faq-titulo" class="knit-text font-display text-[clamp(2.2rem,7vw,4.4rem)] leading-[0.95] uppercase">Preguntas</h2>
+          <div class="faq mt-10">
+            {
+              faq.map((f) => (
+                <details name="faq">
+                  <summary>
+                    <span>{f.q}</span>
+                    <span class="faq-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                    </span>
+                  </summary>
+                  <p class="max-w-[60ch] pr-12 pb-6 text-base leading-relaxed text-[var(--muted)] sm:text-lg">{f.a}</p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+        <figure class="mx-auto w-full max-w-[380px] lg:mt-24">
+          <div class="poster poster--alt">
+            <Picture
+              src={aficheMakeArt}
+              formats={["avif", "webp"]}
+              widths={[380, 760]}
+              sizes="(min-width: 1024px) 380px, 90vw"
+              alt="Afiche tejido Make Art con una calavera y hojas verdes: ven a compartir con tus amigos, encuentra regalos originales y eleva tu fin de semana."
+              loading="lazy"
+              class="block h-auto w-full"
+            />
+          </div>
+          <figcaption class="mt-5 text-sm leading-snug text-[var(--muted)]">
+            Afiche «Make Art» creado por Bolder. Experiencia potenciada por La Nancy Pizza.
+          </figcaption>
+        </figure>
+      </section>
+      </div>
+
       <!-- ── Entrada liberada ──────────────────────────────── -->
-      <div class="zigzag zigzag--up"></div>
-      <section id="entrada" aria-labelledby="entrada-titulo" class="on-block bg-[var(--block)] text-[var(--on-block)]">
-        <div class="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
-          <div>
-            <h2 id="entrada-titulo" class="text-[var(--on-block-display)] uppercase">
-              <span class="block text-[clamp(4rem,12vw,9.5rem)] leading-[0.82] font-black tracking-tight">Market420</span>
-              <span class="mt-2 block text-[clamp(2rem,5.6vw,4.6rem)] leading-none tracking-[0.2em]">Entrada liberada</span>
-            </h2>
-            <p class="mt-6 max-w-md font-mono text-sm leading-relaxed sm:text-base">
-              El acceso es gratis, sólo necesitas inscribirte. Deja tu nombre y email y te llega tu pase con un código único para
-              presentar en la puerta.
+      <section id="entrada" aria-labelledby="entrada-titulo" class="knit-panel">
+        <KnitBand pattern="fairisle" stitch={12} />
+        <div class="mx-auto grid max-w-[1280px] items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div class="min-w-0">
+            <p class="step-pill">
+              <span class="step-num" aria-hidden="true">1</span>
+              Paso único · listo en 15 s
             </p>
-            <ul class="mt-5 grid gap-1 font-mono text-sm font-bold">
-              <li>→ Domingo 06 de diciembre</li>
-              <li>→ De 12:00 a 20:00 hrs.</li>
-              <li>→ Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)</li>
+            <h2 id="entrada-titulo" class="mt-5 font-display leading-[0.95] uppercase">
+              <span class="knit-text block text-[clamp(2.6rem,9vw,5rem)]">Entrada</span>
+              <span class="knit-text block text-[clamp(2.6rem,9vw,5rem)]" style="--c:var(--display-2)">liberada</span>
+            </h2>
+            <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-[var(--muted)]">
+              Reserva tu cupo gratis: sólo necesitas tu pase. Déjanos tu nombre y email, y te llega un QR único para mostrar en la puerta.
+            </p>
+            <ul class="mt-7 grid gap-3 text-base font-medium">
+              <li class="flex items-start gap-3">
+                <KnitMotif name="star" class="mt-0.5 w-5" />
+                <span>Domingo 20 de diciembre</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <KnitMotif name="star" class="mt-0.5 w-5" />
+                <span class="tabular-nums">De 12:00 a 20:00 hrs</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <KnitMotif name="star" class="mt-0.5 w-5" />
+                <span>{LUGAR}</span>
+              </li>
             </ul>
           </div>
-          <TicketPass client:visible />
+          <div class="pass-spot" data-pass-spot>
+            <TicketPass client:visible />
+          </div>
         </div>
-
-        <!-- Curan y organizan -->
-        <div class="mx-auto max-w-[1440px] px-4 pb-10 sm:px-6">
-          <p class="ribbon bg-[var(--paper)] px-8 py-3 text-center text-[clamp(1.05rem,2.4vw,2rem)] leading-tight text-[var(--text)] uppercase sm:px-12">
-            Curan y organizan: Director Kush / Romi.Migrante / BLDRPRCSS
-          </p>
-          <p class="mt-6 text-center text-[clamp(1.6rem,4.4vw,3.4rem)] leading-none tracking-[0.12em] uppercase">
-            —Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta) de 12:00 a 20:00—
-          </p>
-        </div>
-        <div class="zigzag zigzag--paper zigzag--up"></div>
+        <KnitBand pattern="fairisle" stitch={12} />
       </section>
     </main>
 
-    <footer class="bg-[var(--paper)]">
-      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-6 font-mono text-xs font-bold tracking-[0.15em] uppercase sm:px-6">
-        <span>© 2026 Market 420 · C4NN4 &amp; Friends</span>
-        <span>www.market420.cl</span>
+    <footer class="mx-auto max-w-[1280px] px-4 pt-16 pb-10 sm:px-6">
+      <div class="flex flex-wrap items-end justify-center gap-5 sm:gap-8" aria-hidden="true">
+        <KnitMotif name="pizza" class="w-9 sm:w-11" />
+        <KnitMotif name="mug" class="w-9 sm:w-11" />
+        <KnitMotif name="note" class="w-9 sm:w-11" />
+        <KnitMotif name="tree" class="w-10 sm:w-12" />
+        <KnitMotif name="gift" class="w-10 sm:w-12" />
+        <KnitMotif name="leaf" class="w-10 sm:w-12" />
       </div>
-      <div class="zigzag"></div>
+      <p class="mt-10 text-center font-display text-[clamp(1rem,3.4vw,1.6rem)] leading-snug text-[var(--display-2)] uppercase">
+        Invitan: Romi.Dime / Dir.Kush / Bolder
+      </p>
+      <div
+        class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-[color-mix(in_oklab,var(--text)_30%,transparent)] pt-6 text-sm text-[var(--muted)]"
+      >
+        <span>© 2026 Market 420 · Edición Navidad</span>
+        <a href={SITE} class="link font-semibold text-[var(--text)]">www.market420.cl</a>
+      </div>
     </footer>
+    <KnitBand pattern="fairisle" stitch={12} />
+    <SmokeCanvas />
+
+    <script>
+      // ── CTA "Reservar": scroll suave al pase y foco en el primer campo ──
+      // El HTML del formulario llega renderizado desde el servidor, así que el input
+      // existe aunque la isla React aún no se haya hidratado.
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      document.querySelectorAll<HTMLAnchorElement>("[data-reserve]").forEach((a) =>
+        a.addEventListener("click", (e) => {
+          const spot = document.querySelector<HTMLElement>("[data-pass-spot]");
+          const input = document.getElementById("f-nombre") as HTMLInputElement | null;
+          if (!spot || !input) return; // sin JS/isla: el ancla #entrada sigue funcionando
+          e.preventDefault();
+          history.replaceState(null, "", "#entrada");
+          const smooth = !reduce.matches;
+          spot.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" });
+          let done = false;
+          const land = () => {
+            if (done) return;
+            done = true;
+            input.focus({ preventScroll: true });
+            spot.classList.remove("is-arriving");
+            void spot.offsetWidth; // reinicia la animación si se pulsa dos veces
+            spot.classList.add("is-arriving");
+          };
+          if (!smooth) return land();
+          if ("onscrollend" in window) addEventListener("scrollend", land, { once: true });
+          setTimeout(land, 900); // respaldo: navegadores sin scrollend o sin scroll que hacer
+        }),
+      );
+
+      // ── Titular vivo: las letras cercanas al cursor se alzan como puntadas tensadas ──
+      const title = document.querySelector<HTMLElement>("[data-hero-title]");
+      const fine = matchMedia("(hover: hover) and (pointer: fine)");
+      if (title) {
+        const faces = [...title.querySelectorAll<HTMLElement>(".lt-face")];
+        // Activo sólo cuando terminó la entrada, para no pelear con ella.
+        setTimeout(() => title.classList.add("is-alive"), 1100);
+        let raf = 0;
+        let mx = 0;
+        let my = 0;
+        const apply = () => {
+          raf = 0;
+          for (const f of faces) {
+            const r = f.getBoundingClientRect();
+            const dx = mx - (r.left + r.width / 2);
+            const dy = my - (r.top + r.height / 2);
+            const k = Math.max(0, 1 - Math.hypot(dx, dy) / 240);
+            const e = k * k * (3 - 2 * k); // smoothstep: sin bordes duros
+            f.style.transform = e ? `translate3d(${(dx * 0.03 * e).toFixed(2)}px, ${(-0.07 * e).toFixed(3)}em, 0) rotate(${(dx * 0.012 * e).toFixed(2)}deg)` : "";
+          }
+        };
+        const hero = title.closest(".hero") as HTMLElement;
+        hero.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse" || !fine.matches || reduce.matches || !title.classList.contains("is-alive")) return;
+          mx = e.clientX;
+          my = e.clientY;
+          if (!raf) raf = requestAnimationFrame(apply);
+        });
+        hero.addEventListener("pointerleave", () => faces.forEach((f) => (f.style.transform = "")));
+      }
+    </script>
   </body>
 </html>
+
+<style>
+  .poster {
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow:
+      0 2px 0 rgb(0 0 0 / 0.3),
+      0 34px 60px -28px rgb(0 0 0 / 0.85);
+    transition: transform 260ms var(--ease-out);
+  }
+  .poster--alt {
+    transform: rotate(2deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .poster:hover {
+      transform: rotate(1.5deg) scale(1.015);
+    }
+    .poster--alt:hover {
+      transform: rotate(0deg) scale(1.015);
+    }
+  }
+
+  /* Matriz con costuras: pespuntes entre celdas, no cajas */
+  .datos {
+    border: 2px dashed color-mix(in oklab, var(--text) 38%, transparent);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .datos > div {
+    border-color: color-mix(in oklab, var(--text) 38%, transparent);
+    border-style: dashed;
+    border-width: 0;
+  }
+  .datos > div:not(:last-child) {
+    border-bottom-width: 2px;
+  }
+  .datos > div:nth-child(2n + 1) {
+    background-color: color-mix(in oklab, var(--panel) 65%, transparent);
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .datos > div:nth-child(odd) {
+      border-right-width: 2px;
+    }
+    .datos > div:nth-child(3) {
+      border-bottom-width: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .datos > div {
+      border-bottom-width: 0 !important;
+    }
+    .datos > div:not(:last-child) {
+      border-right-width: 2px;
+    }
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
+    transition: text-decoration-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+</style>

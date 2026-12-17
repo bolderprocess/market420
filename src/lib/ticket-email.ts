@@ -10,20 +10,20 @@ export function renderTicketEmail({
   tema?: Tema;
 }) {
   const site = "https://www.market420.cl";
-  const venue =
-    "Espacio ELEVA / Madrid 1142, esquina Matta. (Entre estaciones de metro Irarrázaval y Matta)";
+  const venue = "Club Eleva — Madrid 1141, Santiago";
   const qrPayload = `${site}/staff?code=${encodeURIComponent(code)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(qrPayload)}`;
 
+  // Edición Navidad: lana carbón con hilo rosa y verde (afiche).
   const p = {
-    bg: "#0f291e",
-    card: "#143829",
-    border: "#2b6e50",
-    text: "#eef7f1",
-    muted: "#b7d6c4",
-    accent: "#7ce38b",
-    block: "#0a1c14",
-    onBlock: "#eef7f1",
+    bg: "#1c1b1a",
+    card: "#262524",
+    border: "#3d3a37",
+    text: "#f5efe4",
+    muted: "#cdc5b7",
+    accent: "#ff7b8c",
+    block: "#16672d",
+    onBlock: "#f5efe4",
   };
 
   const html = `<!doctype html>
@@ -33,7 +33,7 @@ export function renderTicketEmail({
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:${p.card};border:2px solid ${p.border};border-radius:12px;overflow:hidden;">
     <tr>
       <td style="background:${p.block};color:${p.accent};padding:18px 24px;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid ${p.border};">
-        MARKET 420 · ENTRADA LIBERADA
+        MARKET 420 · EDICIÓN NAVIDAD · ENTRADA LIBERADA
       </td>
     </tr>
     <tr>
@@ -53,23 +53,23 @@ export function renderTicketEmail({
         </div>
 
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;line-height:1.6;color:${p.text};border-top:1px solid ${p.border};padding-top:16px;">
-          <tr><td style="padding:4px 0;"><strong>Fecha:</strong> Domingo 06 de diciembre</td></tr>
+          <tr><td style="padding:4px 0;"><strong>Fecha:</strong> Domingo 20 de diciembre de 2026</td></tr>
           <tr><td style="padding:4px 0;"><strong>Horario:</strong> 12:00 a 20:00 hrs.</td></tr>
           <tr><td style="padding:4px 0;"><strong>Lugar:</strong> ${venue}</td></tr>
-          <tr><td style="padding:4px 0;color:${p.muted};">Productos, accesorios, arte, pizza y refrescos.</td></tr>
+          <tr><td style="padding:4px 0;color:${p.muted};">Pizza, refrescos, productos y accesorios. Charlas, música y amigos.</td></tr>
         </table>
       </td>
     </tr>
     <tr>
       <td style="background:${p.block};color:${p.onBlock};padding:14px 24px;font-size:12px;letter-spacing:1px;text-transform:uppercase;">
-        Curan y organizan: Director Kush / Romi.Migrante / BLDRPRCSS · <a href="${site}" style="color:${p.accent};">market420.cl</a>
+        Invitan: Romi.Dime / Dir.Kush / Bolder · <a href="${site}" style="color:${p.accent};">market420.cl</a>
       </td>
     </tr>
   </table>
 </body>
 </html>`;
 
-  const text = `MARKET 420 · ENTRADA LIBERADA
+  const text = `MARKET 420 · EDICIÓN NAVIDAD · ENTRADA LIBERADA
 
 Hola ${nombre || "amigx"}, tu inscripción quedó validada.
 Código de acceso: ${code}
@@ -77,11 +77,11 @@ QR: ${qrUrl}
 
 IMPORTANTE: Saca un pantallazo a este correo por si hay mala señal en la puerta.
 
-Domingo 06 de diciembre · 12:00 a 20:00 hrs.
+Domingo 20 de diciembre de 2026 · 12:00 a 20:00 hrs.
 ${venue}
-Productos, accesorios, arte, pizza y refrescos.
+Pizza, refrescos, productos y accesorios. Charlas, música y amigos.
 
-Curan y organizan: Director Kush / Romi.Migrante / BLDRPRCSS
+Invitan: Romi.Dime / Dir.Kush / Bolder
 ${site}`;
 
   return { html, text };

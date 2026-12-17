@@ -1,0 +1,21 @@
+---
+// Icono tejido del afiche (árbol, regalo, pizza…), dibujado puntada por puntada.
+import { MOTIFS, OVERHANG, STITCH, size, stitchPaths, type MotifName } from "../lib/knit";
+
+interface Props {
+  name: MotifName;
+  class?: string;
+}
+const { name, class: cls = "" } = Astro.props;
+const rows = MOTIFS[name];
+const { cols, rows: n } = size(rows);
+---
+
+<svg
+  viewBox={`0 0 ${cols * STITCH} ${n * STITCH + OVERHANG}`}
+  class:list={["block h-auto flex-none", cls]}
+  aria-hidden="true"
+  focusable="false"
+>
+  {stitchPaths(rows).map((p) => <path d={p.d} fill={p.color} />)}
+</svg>

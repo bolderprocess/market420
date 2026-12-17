@@ -1,16 +1,17 @@
 ---
+// Selector de lana: tres colorways del suéter.
 const temas = [
-  { id: "morado", label: "Morado", paper: "#7e67ff", block: "#4c38a3" },
-  { id: "rosado", label: "Rosado", paper: "#ffd8f9", block: "#ff83aa" },
-  { id: "verde", label: "Verde", paper: "#beff00", block: "#26b581" },
+  { id: "carbon", label: "Carbón", a: "#262524", b: "#ff7b8c", c: "#2db34a" },
+  { id: "pino", label: "Pino", a: "#10402a", b: "#f4c542", c: "#e0303c" },
+  { id: "lana", label: "Lana", a: "#efe5d0", b: "#b3121f", c: "#1f5a36" },
 ];
 ---
 
-<div role="radiogroup" aria-label="Esquema de color" class="switcher">
+<div role="radiogroup" aria-label="Color de lana" class="switcher">
   {
     temas.map((t) => (
-      <button type="button" role="radio" aria-checked="false" data-set-theme={t.id} class="swatch press" aria-label={`Esquema ${t.label}`}>
-        <span class="dot" style={`--a:${t.paper};--b:${t.block}`} aria-hidden="true" />
+      <button type="button" role="radio" aria-checked="false" data-set-theme={t.id} class="swatch" aria-label={`Lana ${t.label}`}>
+        <span class="yarn" style={`--a:${t.a};--b:${t.b};--c:${t.c}`} aria-hidden="true" />
         <span class="label">{t.label}</span>
       </button>
     ))
@@ -20,10 +21,11 @@ const temas = [
 <style>
   .switcher {
     display: flex;
-    gap: 4px;
-    padding: 4px;
-    background: var(--block);
-    border-0: 3px solid var(--text);
+    gap: 2px;
+    padding: 3px;
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--text) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 22%, transparent);
   }
   .swatch {
     display: inline-flex;
@@ -31,30 +33,39 @@ const temas = [
     gap: 8px;
     min-height: 44px;
     min-width: 44px;
-    padding: 0 10px 0 7px;
-    color: var(--on-block);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    padding: 0 12px 0 8px;
+    border-radius: 11px;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 11px;
     text-transform: uppercase;
     cursor: pointer;
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .swatch:active {
+    transform: scale(0.96);
   }
   .swatch[aria-checked="true"] {
-    background: var(--paper);
-    color: var(--text);
+    background: var(--text);
+    color: var(--paper);
   }
-  .dot {
-    width: 26px;
-    height: 26px;
-    border-0: 999px;
-    border-0: 2px solid currentColor;
-    background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+  /* Ovillo: tres hilos del colorway en franjas de punto */
+  .yarn {
     flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: conic-gradient(var(--a) 0 120deg, var(--b) 0 240deg, var(--c) 0);
+    box-shadow:
+      inset 0 0 0 2px var(--a),
+      0 0 0 1.5px currentColor;
   }
   @media (hover: hover) and (pointer: fine) {
     .swatch[aria-checked="false"]:hover {
-      background: color-mix(in oklab, var(--paper) 22%, transparent);
+      background: color-mix(in oklab, var(--text) 14%, transparent);
     }
   }
   @media (max-width: 639px) {
@@ -67,19 +78,22 @@ const temas = [
     }
     .swatch {
       justify-content: center;
-      padding: 0 8px;
+      padding: 0 10px;
     }
   }
 </style>
 
 <script>
-  type Tema = "morado" | "rosado" | "verde";
-  const PAPER: Record<Tema, string> = { morado: "#7e67ff", rosado: "#ffd8f9", verde: "#beff00" };
+  type Tema = "carbon" | "pino" | "lana";
+  const PAPER: Record<Tema, string> = { carbon: "#262524", pino: "#10402a", lana: "#efe5d0" };
   const root = document.documentElement;
   const btns = [...document.querySelectorAll<HTMLButtonElement>("[data-set-theme]")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const current = () => (root.dataset.theme as Tema) || "morado";
+  const current = (): Tema => {
+    const t = root.dataset.theme as Tema;
+    return t in PAPER ? t : "carbon";
+  };
 
   function sync() {
     for (const b of btns) {
