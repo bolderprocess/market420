@@ -205,3 +205,15 @@ body {
   pointer-events: none;
   mix-blend-mode: multiply;
 }
+.zg-body {
+  -webkit-user-drag: none;
+}
+/* Con el dedo: área de agarre más grande que el dibujo (los íconos se mueven). */
+@media (pointer: coarse) {
+  .zg-body::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+  }
+}

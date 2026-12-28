@@ -122,6 +122,19 @@ export default function ZeroG() {
     const ro = new ResizeObserver(() => layout(false));
     ro.observe(el);
 
+    // iOS (Safari y Chrome usan WebKit) no siempre respeta touch-action en
+    // elementos que se mueven cada cuadro: empieza a hacer scroll y cancela el
+    // arrastre. Listeners no pasivos: bloqueamos el scroll sólo al tocar un
+    // ícono o mientras uno está agarrado; el fondo sigue haciendo scroll normal.
+    const onTouchStart = (e: TouchEvent) => {
+      if ((e.target as Element | null)?.closest?.(".zg-body")) e.preventDefault();
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (bodies.current.some((b) => b.held)) e.preventDefault();
+    };
+    el.addEventListener("touchstart", onTouchStart, { passive: false });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
@@ -146,6 +159,8 @@ export default function ZeroG() {
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduce]);
@@ -176,8 +191,9 @@ export default function ZeroG() {
           b.vy += Math.sin(ang) * 0.004 * dt;
         }
         if (reduce) {
-          b.vx *= Math.pow(0.8, dt);
-          b.vy *= Math.pow(0.8, dt);
+          // Lo que el usuario lanza sí se mueve, pero se frena pronto.
+          b.vx *= Math.pow(0.94, dt);
+          b.vy *= Math.pow(0.94, dt);
         }
         b.x += b.vx * dt;
         b.y += b.vy * dt;
@@ -305,7 +321,7 @@ export default function ZeroG() {
     if (moved < 5 && t - b.downAt < 260) {
       // Toque: empujón en una dirección al azar y un giro.
       const ang = Math.random() * Math.PI * 2;
-      const v = reduce ? 0 : 7;
+      const v = reduce ? 4 : 7;
       b.vx = Math.cos(ang) * v;
       b.vy = Math.sin(ang) * v;
       b.va = reduce ? 0 : (Math.random() - 0.5) * 0.12;
@@ -321,9 +337,6 @@ export default function ZeroG() {
     if (sp > MAX_THROW) {
       vx *= MAX_THROW / sp;
       vy *= MAX_THROW / sp;
-    }
-    if (reduce) {
-      vx = vy = 0;
     }
     b.vx = vx;
     b.vy = vy;
