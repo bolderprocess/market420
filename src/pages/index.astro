@@ -9,28 +9,43 @@ const title = "Market420 — Manifiesto";
 const description =
   "Market420: feria y comunidad. Instagram no es un lugar seguro para nosotros. Deja tu correo y recibe la invitación directa a la próxima edición.";
 
-const versos = [
-  "Emprender ya es cuesta arriba,",
-  "y en un rubro castigado",
-  "donde el paso es vigilado",
-  "por una justicia esquiva,",
-  "cuesta mantener la llama viva.",
-  "No se trata de ser dueño:",
-  "es defender con empeño",
-  "lo que el prejuicio censura,",
-  "y encontrar en la desventura",
-  "evitar la muerte prematura:",
-  "De un sueño",
+// Dos estrofas, una al lado de la otra.
+const estrofas = [
+  [
+    "En un rubro castigado",
+    "por una justicia esquiva,",
+    "es un arte cuesta arriba",
+    "emprender tan vigilado.",
+    "No se trata de ser dueño:",
+    "es defender con empeño",
+    "lo que el prejuicio censura,",
+    "y de la muerte prematura",
+    "poner a salvo el sueño.",
+  ],
+  [
+    "Por eso nos congregamos:",
+    "porque entre pares despiertos",
+    "se cruzan rumbos y aciertos",
+    "y mucho más lejos vamos.",
+    "Al caído levantamos;",
+    "si uno aprende, lo comparte,",
+    "y cada quien, desde su arte,",
+    "pone el hombro y toma parte.",
+  ],
 ];
 
-// Entrada escalonada: huecos que se achican (una ola, no un metrónomo).
+// Entrada escalonada: verso a verso, la segunda estrofa sigue a la primera.
+// Huecos que se achican (una ola, no un metrónomo).
 const BASE = 260;
 let acc = BASE;
-const delays = versos.map((_, i) => {
-  const d = acc;
-  acc += Math.max(22, 46 - i * 2.5);
-  return Math.round(d);
-});
+let n = 0;
+const delays = estrofas.map((e) =>
+  e.map(() => {
+    const d = acc;
+    acc += Math.max(16, 40 - n++ * 2);
+    return Math.round(d);
+  }),
+);
 const afterPoem = acc + 80;
 ---
 
@@ -81,18 +96,22 @@ const afterPoem = acc + 80;
         <!-- Manifiesto -->
         <section aria-labelledby="manifiesto" class="mt-16 sm:mt-20 md:mt-0">
           <h1 id="manifiesto" class="label enter" style="--d:160ms">Manifiesto</h1>
-          <p class="verso mt-6">
+          <div class="verso mt-6 grid grid-cols-1 gap-y-[1.32em] min-[360px]:grid-cols-2 min-[360px]:gap-x-6 sm:gap-x-10">
             {
-              versos.map((v, i) => (
-                <>
-                  <span class:list={["enter inline-block", i === versos.length - 1 && "font-bold"]} style={`--d:${delays[i]}ms`}>
-                    {v}
-                  </span>
-                  {i < versos.length - 1 && <br />}
-                </>
+              estrofas.map((e, j) => (
+                <p>
+                  {e.map((v, i) => (
+                    <>
+                      <span class="enter inline-block" style={`--d:${delays[j][i]}ms`}>
+                        {v}
+                      </span>
+                      {i < e.length - 1 && <br />}
+                    </>
+                  ))}
+                </p>
               ))
             }
-          </p>
+          </div>
         </section>
       </div>
 
