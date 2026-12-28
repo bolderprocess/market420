@@ -99,7 +99,7 @@ export const POST: APIRoute = async ({ request }) => {
     const { error } = await resend.emails.send({
       from,
       to: email,
-      subject: `Tu entrada liberada · ${code} · Market 420`,
+      subject: "Estás en la lista · Market420",
       html,
       text,
       tags: [{ name: "evento", value: "market420" }],

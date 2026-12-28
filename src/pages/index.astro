@@ -1,547 +1,130 @@
 ---
-import "../styles/global.css";
-import { Picture, getImage } from "astro:assets";
-import ThemeSwitcher from "../components/ThemeSwitcher.astro";
-import KnitBand from "../components/KnitBand.astro";
-import KnitMotif from "../components/KnitMotif.astro";
-import ExpositoresCarousel from "../components/ExpositoresCarousel.astro";
-import TicketPass from "../components/TicketPass";
-import FloatingMotifs, { type Floater } from "../components/FloatingMotifs.astro";
-import SmokeCanvas from "../components/SmokeCanvas.astro";
-import afiche from "../assets/afiche-market420-navidad.jpg";
-import aficheMakeArt from "../assets/afiche-make-art.jpg";
-import type { MotifName } from "../lib/knit";
+import "../styles/manifiesto.css";
+import IconLoop from "../components/IconLoop";
+import ZeroG from "../components/ZeroG";
+import InvitacionForm from "../components/InvitacionForm";
 
 const SITE = "https://www.market420.cl";
-const LUGAR = "Club Eleva — Madrid 1141, Santiago";
-const MAPS = "https://www.google.com/maps/search/?api=1&query=Madrid+1141%2C+Santiago%2C+Chile";
-
-const habra: { label: string; motif: MotifName }[] = [
-  { label: "Pizza", motif: "pizza" },
-  { label: "Refrescos", motif: "mug" },
-  { label: "Productos", motif: "gift" },
-  { label: "Accesorios", motif: "star" },
-  { label: "Charlas", motif: "leaf" },
-  { label: "Música", motif: "note" },
-  { label: "Amigos", motif: "tree" },
-];
-
-// Titular letra por letra. Retrasos con huecos decrecientes (ola, no metrónomo):
-// MARKET entra como una pasada de aguja; "420" llega pegado como segundo golpe.
-const titulo = ["Market", "420"];
-const delays = [0, 60, 112, 158, 198, 232, 300, 338, 370];
-let letra = 0;
-
-// Motivos del afiche flotando: bordes del hero, lejos del bloque de texto en móvil.
-const heroFloaters: Floater[] = [
-  { motif: "skull", x: 4, y: 12, size: 74, opacity: 0.32, depth: 0.16, rot: -8, dur: 9 },
-  { motif: "ganja", x: 94, y: 8, size: 82, opacity: 0.34, depth: 0.22, rot: 10, dur: 11 },
-  { motif: "eye", x: 50, y: 4, size: 66, opacity: 0.22, depth: 0.1, dur: 8, desktopOnly: true },
-  { motif: "ganja", x: 3, y: 74, size: 64, opacity: 0.26, depth: 0.2, rot: -14, dur: 10, desktopOnly: true },
-  { motif: "eye", x: 95, y: 62, size: 58, opacity: 0.3, depth: 0.14, rot: 6, dur: 7.5 },
-  { motif: "skull", x: 56, y: 94, size: 52, opacity: 0.22, depth: 0.24, rot: 12, dur: 10, desktopOnly: true },
-];
-const midFloaters: Floater[] = [
-  { motif: "eye", x: 92, y: 18, size: 60, opacity: 0.26, depth: 0.18, rot: -6, dur: 8.5 },
-  { motif: "ganja", x: 6, y: 70, size: 70, opacity: 0.24, depth: 0.22, rot: 8, dur: 10.5 },
-  { motif: "skull", x: 97, y: 86, size: 54, opacity: 0.2, depth: 0.12, rot: -10, dur: 9, desktopOnly: true },
-];
-const faqFloaters: Floater[] = [
-  { motif: "skull", x: 3, y: 10, size: 58, opacity: 0.22, depth: 0.16, rot: 9, dur: 9.5, desktopOnly: true },
-  { motif: "ganja", x: 96, y: 40, size: 66, opacity: 0.22, depth: 0.2, rot: -12, dur: 11 },
-  { motif: "eye", x: 8, y: 88, size: 54, opacity: 0.24, depth: 0.14, dur: 8 },
-];
-
-const datos = [
-  { k: "Fecha", v: "Dom 20 dic", nota: "Domingo 20 de diciembre de 2026" },
-  { k: "Horario", v: "12 — 20 h", nota: "De 12:00 a 20:00 hrs" },
-  { k: "Lugar", v: "Club Eleva", nota: "Madrid 1141, Santiago", href: MAPS },
-  { k: "Acceso", v: "Liberada", nota: "Con pase QR gratuito generado en la web" },
-];
-
-const faq = [
-  {
-    q: "¿La entrada tiene costo?",
-    a: "No. La entrada es liberada: sólo inscríbete con tu nombre y email para recibir tu pase QR gratuito.",
-  },
-  {
-    q: "¿Cómo recibo mi pase?",
-    a: "Al inscribirte te enviamos un correo con tu código QR y un código de acceso (M420-XXXXX). Muéstralo en la puerta y el staff lo valida.",
-  },
-  {
-    q: "¿Y si no tengo señal al llegar?",
-    a: "Saca un pantallazo del correo apenas te llegue. El staff puede escanear el QR desde la imagen o ingresar el código a mano.",
-  },
-  {
-    q: "¿Puedo inscribir a mis amigos?",
-    a: "Sí. Cada persona necesita su propio pase con su email: después de inscribirte, usa «Inscribir a otra persona».",
-  },
-  {
-    q: "¿Qué voy a encontrar?",
-    a: "Pizza, refrescos, productos y accesorios, charlas y música. Un buen lugar para encontrar regalos originales antes de Navidad.",
-  },
-  {
-    q: "¿Dónde y a qué hora?",
-    a: `En ${LUGAR}. Domingo 20 de diciembre, de 12:00 a 20:00 hrs.`,
-  },
-];
-
-const title = "Market 420 · Edición Navidad · Dom 20 dic · Club Eleva";
+const title = "Market420 — Manifiesto";
 const description =
-  "Market 420 Edición Navidad. Domingo 20 de diciembre de 2026, 12:00 a 20:00 hrs en Club Eleva — Madrid 1141, Santiago. Pizza, refrescos, productos, accesorios, charlas y música. Entrada liberada con pase QR gratuito.";
-const og = await getImage({ src: afiche, width: 1200, format: "jpg", quality: 80 });
+  "Market420: feria y comunidad. Instagram no es un lugar seguro para nosotros. Deja tu correo y recibe la invitación directa a la próxima edición.";
+
+const versos = [
+  "Emprender ya es cuesta arriba,",
+  "y en un rubro castigado",
+  "donde el paso es vigilado",
+  "por una justicia esquiva,",
+  "cuesta mantener la llama viva.",
+  "No se trata de ser dueño:",
+  "es defender con empeño",
+  "lo que el prejuicio censura,",
+  "y encontrar en la desventura",
+  "evitar la muerte prematura:",
+  "De un sueño",
+];
+
+// Entrada escalonada: huecos que se achican (una ola, no un metrónomo).
+const BASE = 260;
+let acc = BASE;
+const delays = versos.map((_, i) => {
+  const d = acc;
+  acc += Math.max(22, 46 - i * 2.5);
+  return Math.round(d);
+});
+const afterPoem = acc + 80;
 ---
 
 <!doctype html>
-<html lang="es-CL" data-theme="carbon">
+<html lang="es-CL">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script is:inline>
-      try {
-        const t = localStorage.getItem("m420-theme");
-        if (t === "carbon" || t === "pino" || t === "lana") document.documentElement.dataset.theme = t;
-      } catch {}
-    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#262524" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={`${SITE}/`} />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4" />
     <link rel="icon" type="image/png" sizes="192x192" href="/apple-touch-icon.png?v=4" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
-    <link rel="preload" href="/fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/gif-web/hoja-2.png" as="image" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={`${SITE}/`} />
-    <meta property="og:image" content={new URL(og.src, SITE).href} />
+    <meta property="og:image" content={`${SITE}/og-market420.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Event",
-        name: "Market 420 · Edición Navidad",
-        startDate: "2026-12-20T12:00:00-03:00",
-        endDate: "2026-12-20T20:00:00-03:00",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        eventStatus: "https://schema.org/EventScheduled",
-        location: {
-          "@type": "Place",
-          name: "Club Eleva",
-          address: { "@type": "PostalAddress", streetAddress: "Madrid 1141", addressLocality: "Santiago", addressCountry: "CL" },
-        },
-        description,
-        isAccessibleForFree: true,
-        image: [new URL(og.src, SITE).href],
-        organizer: [{ "@type": "Organization", name: "Market 420", url: SITE }],
-      })}
-    />
   </head>
 
   <body>
-    <a
-      href="#entrada"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-lg focus:bg-[var(--text)] focus:p-3 focus:text-[var(--paper)]"
-    >
-      Ir a la inscripción
-    </a>
-
-    <!-- ── Barra superior ─────────────────────────────────── -->
-    <header class="knit sticky top-0 z-50 border-b-2 border-dashed border-[color-mix(in_oklab,var(--text)_30%,transparent)] bg-[var(--paper)]">
-      <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <a href="#top" class="press flex items-baseline gap-2.5 rounded-md" aria-label="Market 420, inicio">
-          <span class="knit-text font-display text-[1.45rem] leading-none uppercase sm:text-[1.7rem]">M420</span>
-          <span class="hidden text-xs font-semibold tracking-[0.1em] text-[var(--muted)] uppercase sm:inline">Ed. Navidad</span>
-        </a>
-        <div class="flex items-center gap-2 sm:gap-3">
-          <ThemeSwitcher />
-          <a href="#entrada" class="btn btn--sm hidden sm:inline-flex" data-reserve>Reservar cupo</a>
-        </div>
+    <!-- Entrada: gravedad cero -->
+    <section aria-label="Market420" class="relative h-[100svh] min-h-[520px] w-full">
+      <ZeroG client:load />
+      <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-6 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8">
+        <span class="label text-[var(--ink)]">Market420</span>
+        <a href="#manifiesto" class="label pointer-events-auto underline decoration-1 underline-offset-4 hover:text-[var(--ink)]">Manifiesto ↓</a>
       </div>
-    </header>
+    </section>
 
-    <main id="top">
-      <KnitBand pattern="fairisle" stitch={12} class="fade-in mt-3" />
+    <main
+      class="mx-auto w-full max-w-xl px-6 pt-[max(4.5rem,env(safe-area-inset-top))] pb-[max(4rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-28 md:max-w-[52rem]"
+    >
+      <!-- Móvil: ícono sobre el texto. Desktop: ícono y manifiesto al mismo nivel. -->
+      <div class="md:grid md:grid-cols-[11rem_1fr] md:items-center md:gap-x-16">
+        <!-- Flipbook -->
+        <div class="enter flex justify-center" style="--d:0ms">
+          <IconLoop client:load className="h-28 w-28 sm:h-32 sm:w-32 md:h-44 md:w-44" />
+        </div>
 
-      <!-- ── Hero: capas (trama del html → motivos → contenido en relieve) ── -->
-      <div class="hero relative isolate">
-        <FloatingMotifs items={heroFloaters} />
-        <section
-          aria-labelledby="titulo"
-          class="relative z-10 mx-auto grid max-w-[1280px] gap-12 px-4 pt-8 pb-16 sm:px-6 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16 lg:pt-16 lg:pb-24"
-        >
-          <div class="min-w-0">
-            <h1 id="titulo" class="hero-title font-display leading-[0.92] uppercase" data-hero-title>
-              <span class="sr-only">Market 420 — Edición Navidad</span>
-              {
-                titulo.map((linea, l) => (
-                  <span class="hero-line block text-[clamp(3.4rem,16vw,6.6rem)]" aria-hidden="true">
-                    {[...linea].map((ch) => {
-                      const i = letra++;
-                      return (
-                        <span class="ltr" style={`--d:${delays[i]}ms;--g:${1300 + i * 70}ms`}>
-                          <span class="lt-face knit-text" data-l={ch} style={l === 1 ? "--c:var(--display-2)" : undefined}>
-                            {ch}
-                          </span>
-                        </span>
-                      );
-                    })}
+        <!-- Manifiesto -->
+        <section aria-labelledby="manifiesto" class="mt-16 sm:mt-20 md:mt-0">
+          <h1 id="manifiesto" class="label enter" style="--d:160ms">Manifiesto</h1>
+          <p class="verso mt-6">
+            {
+              versos.map((v, i) => (
+                <>
+                  <span class:list={["enter inline-block", i === versos.length - 1 && "font-bold"]} style={`--d:${delays[i]}ms`}>
+                    {v}
                   </span>
-                ))
-              }
-            </h1>
-
-            <p class="rise mt-5 font-display text-[clamp(1.15rem,4.2vw,1.85rem)] leading-tight text-[var(--y-green)] uppercase" style="--d:300ms">
-              <time datetime="2026-12-20T12:00">Domingo 20 de diciembre</time>
-            </p>
-
-            <!-- CTA protagonista: etiqueta tejida cosida al hero -->
-            <div class="cta-patch seam rise mt-7" style="--d:380ms;--rise:18px">
-              <span class="cta-tag" aria-hidden="true">Gratis</span>
-              <p class="cta-kicker">Entrada liberada</p>
-              <p class="cta-title font-display">Reserva tu cupo gratis</p>
-              <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a href="#entrada" class="btn btn--cta" data-reserve>
-                  Reservar mi cupo
-                  <svg class="arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-                </a>
-                <span class="cta-meta">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path></svg>
-                  Pase QR gratuito en 15 segundos
-                </span>
-              </div>
-            </div>
-
-            <p class="rise mt-8 max-w-[46ch] text-lg leading-relaxed text-[var(--muted)] sm:text-xl" style="--d:440ms;--rise:8px">
-              Ven a compartir con tus amigos, encuentra regalos originales y eleva tu fin de semana. Pizza, refrescos, productos y
-              accesorios, charlas y música.
-            </p>
-
-            <ul class="rise mt-6 grid gap-2 text-base font-medium sm:flex sm:flex-wrap sm:gap-x-6" style="--d:480ms;--rise:6px">
-              <li class="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
-                <span class="tabular-nums">12:00 a 20:00 hrs</span>
-              </li>
-              <li class="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span>{LUGAR}</span>
-              </li>
-              <li>
-                <a href="#expositores" class="link font-semibold">Ver expositores</a>
-              </li>
-            </ul>
-          </div>
-
-          <figure class="settle mx-auto w-full max-w-[460px]" style="--d:180ms;--tilt:-2.5deg">
-            <div class="poster">
-              <Picture
-                src={afiche}
-                formats={["avif", "webp"]}
-                widths={[420, 640, 920]}
-                sizes="(min-width: 1024px) 460px, 90vw"
-                alt="Afiche tejido de Market 420: Entrada liberada, este domingo 20 de diciembre. Pizza, refrescos, productos y accesorios. Charlas, música, amigos. Club Eleva / Madrid 1141."
-                loading="eager"
-                fetchpriority="high"
-                class="block h-auto w-full"
-              />
-            </div>
-          </figure>
+                  {i < versos.length - 1 && <br />}
+                </>
+              ))
+            }
+          </p>
         </section>
       </div>
 
-      <!-- ── Qué habrá: cinta tejida ───────────────────────── -->
-      <section aria-labelledby="habra-titulo" class="knit-panel">
-        <h2 id="habra-titulo" class="sr-only">Qué habrá: pizza, refrescos, productos, accesorios, charlas, música y amigos</h2>
-        <KnitBand pattern="thin" stitch={11} />
-        <div class="marquee-wrap overflow-hidden py-6 sm:py-8">
-          <div class="marquee" aria-hidden="true">
-            {
-              [0, 1].map(() => (
-                <div class="flex shrink-0 items-center">
-                  {[...habra, ...habra].map((h) => (
-                    <span class="flex items-center gap-5 px-5 sm:gap-7 sm:px-7">
-                      <KnitMotif name={h.motif} class="w-10 sm:w-14" />
-                      <span class="font-display text-[clamp(1.6rem,5vw,3rem)] leading-none text-[var(--text)] uppercase">{h.label}</span>
-                    </span>
-                  ))}
-                </div>
-              ))
-            }
-          </div>
+      <!-- En desktop todo lo de abajo se alinea con la columna del manifiesto. -->
+      <div class="md:ml-[15rem] md:max-w-xl">
+      <hr class="enter my-10 border-0 border-t border-[var(--rule)] sm:my-12" style={`--d:${afterPoem + 40}ms`} />
+
+      <!-- Invitación -->
+      <section id="invitacion" aria-labelledby="invitacion-titulo" class="enter" style={`--d:${afterPoem + 90}ms`}>
+        <p class="label">Próxima edición</p>
+        <h2 id="invitacion-titulo" class="mt-3 text-[clamp(1.15rem,4.2vw,1.4rem)] leading-[1.15] font-semibold tracking-[-0.02em] text-balance">
+          Inscríbete para recibir las invitaciones a los siguientes markets.
+        </h2>
+        <div class="mt-3 grid gap-3 text-[15px] leading-[1.55] text-[var(--ink-2)]">
+          <p class="font-semibold text-[var(--ink)]">Instagram no es un lugar muy seguro</p>
+          <p class="-mt-2">
+            El correo es lo único que nadie nos puede quitar. Déjalo aquí y te llegará <span class="text-[var(--ink)]"
+              >la invitación directa a la próxima edición de Market420</span
+            >, sin intermediarios.
+          </p>
         </div>
-        <KnitBand pattern="thin" stitch={11} />
+
+        <div class="mt-6">
+          <InvitacionForm client:visible />
+        </div>
       </section>
 
-      <!-- ── Datos del evento: matriz modular con costuras ─── -->
-      <div class="relative isolate">
-      <FloatingMotifs items={midFloaters} />
-      <section aria-labelledby="datos-titulo" class="relative z-10 mx-auto max-w-[1280px] px-4 pt-16 pb-4 sm:px-6 sm:pt-24">
-        <h2 id="datos-titulo" class="knit-text font-display text-[clamp(2.2rem,7vw,4.4rem)] leading-[0.95] uppercase">Cuándo y dónde</h2>
-        <dl class="datos mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          {
-            datos.map((d) => (
-              <div class="grid content-between gap-8 p-6 sm:p-7">
-                <dt class="text-sm font-semibold tracking-[0.1em] text-[var(--muted)] uppercase">{d.k}</dt>
-                <dd>
-                  <span class="block font-display text-[clamp(1.7rem,3.2vw,2.3rem)] leading-[1] uppercase">{d.v}</span>
-                  <span class="mt-3 block text-[15px] leading-snug text-[var(--muted)]">{d.nota}</span>
-                  {d.href && (
-                    <a
-                      href={d.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="link mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold"
-                    >
-                      Cómo llegar
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-                      <span class="sr-only">(abre Google Maps en una pestaña nueva)</span>
-                    </a>
-                  )}
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-      </section>
+      <footer class="mt-12 flex items-center justify-between gap-4 border-t border-[var(--rule)] pt-6">
+        <span class="label">Market420 · Santiago</span>
+        <a href={SITE} class="label underline decoration-1 underline-offset-4 hover:text-[var(--ink)]">market420.cl</a>
+      </footer>
       </div>
-
-      <!-- ── Expositores ───────────────────────────────────── -->
-      <ExpositoresCarousel proximamenteCount={2} />
-
-      <!-- ── FAQ + afiche Make Art ─────────────────────────── -->
-      <div class="relative isolate">
-      <FloatingMotifs items={faqFloaters} />
-      <section aria-labelledby="faq-titulo" class="relative z-10 mx-auto grid max-w-[1280px] gap-14 px-4 pb-20 sm:px-6 sm:pb-28 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
-        <div class="min-w-0">
-          <h2 id="faq-titulo" class="knit-text font-display text-[clamp(2.2rem,7vw,4.4rem)] leading-[0.95] uppercase">Preguntas</h2>
-          <div class="faq mt-10">
-            {
-              faq.map((f) => (
-                <details name="faq">
-                  <summary>
-                    <span>{f.q}</span>
-                    <span class="faq-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                    </span>
-                  </summary>
-                  <p class="max-w-[60ch] pr-12 pb-6 text-base leading-relaxed text-[var(--muted)] sm:text-lg">{f.a}</p>
-                </details>
-              ))
-            }
-          </div>
-        </div>
-        <figure class="mx-auto w-full max-w-[380px] lg:mt-24">
-          <div class="poster poster--alt">
-            <Picture
-              src={aficheMakeArt}
-              formats={["avif", "webp"]}
-              widths={[380, 760]}
-              sizes="(min-width: 1024px) 380px, 90vw"
-              alt="Afiche tejido Make Art con una calavera y hojas verdes: ven a compartir con tus amigos, encuentra regalos originales y eleva tu fin de semana."
-              loading="lazy"
-              class="block h-auto w-full"
-            />
-          </div>
-          <figcaption class="mt-5 text-sm leading-snug text-[var(--muted)]">
-            Afiche «Make Art» creado por Bolder. Experiencia potenciada por La Nancy Pizza.
-          </figcaption>
-        </figure>
-      </section>
-      </div>
-
-      <!-- ── Entrada liberada ──────────────────────────────── -->
-      <section id="entrada" aria-labelledby="entrada-titulo" class="knit-panel">
-        <KnitBand pattern="fairisle" stitch={12} />
-        <div class="mx-auto grid max-w-[1280px] items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div class="min-w-0">
-            <p class="step-pill">
-              <span class="step-num" aria-hidden="true">1</span>
-              Paso único · listo en 15 s
-            </p>
-            <h2 id="entrada-titulo" class="mt-5 font-display leading-[0.95] uppercase">
-              <span class="knit-text block text-[clamp(2.6rem,9vw,5rem)]">Entrada</span>
-              <span class="knit-text block text-[clamp(2.6rem,9vw,5rem)]" style="--c:var(--display-2)">liberada</span>
-            </h2>
-            <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-[var(--muted)]">
-              Reserva tu cupo gratis: sólo necesitas tu pase. Déjanos tu nombre y email, y te llega un QR único para mostrar en la puerta.
-            </p>
-            <ul class="mt-7 grid gap-3 text-base font-medium">
-              <li class="flex items-start gap-3">
-                <KnitMotif name="star" class="mt-0.5 w-5" />
-                <span>Domingo 20 de diciembre</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <KnitMotif name="star" class="mt-0.5 w-5" />
-                <span class="tabular-nums">De 12:00 a 20:00 hrs</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <KnitMotif name="star" class="mt-0.5 w-5" />
-                <span>{LUGAR}</span>
-              </li>
-            </ul>
-          </div>
-          <div class="pass-spot" data-pass-spot>
-            <TicketPass client:visible />
-          </div>
-        </div>
-        <KnitBand pattern="fairisle" stitch={12} />
-      </section>
     </main>
-
-    <footer class="mx-auto max-w-[1280px] px-4 pt-16 pb-10 sm:px-6">
-      <div class="flex flex-wrap items-end justify-center gap-5 sm:gap-8" aria-hidden="true">
-        <KnitMotif name="pizza" class="w-9 sm:w-11" />
-        <KnitMotif name="mug" class="w-9 sm:w-11" />
-        <KnitMotif name="note" class="w-9 sm:w-11" />
-        <KnitMotif name="tree" class="w-10 sm:w-12" />
-        <KnitMotif name="gift" class="w-10 sm:w-12" />
-        <KnitMotif name="leaf" class="w-10 sm:w-12" />
-      </div>
-      <p class="mt-10 text-center font-display text-[clamp(1rem,3.4vw,1.6rem)] leading-snug text-[var(--display-2)] uppercase">
-        Invitan: Romi.Dime / Dir.Kush / Bolder
-      </p>
-      <div
-        class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-[color-mix(in_oklab,var(--text)_30%,transparent)] pt-6 text-sm text-[var(--muted)]"
-      >
-        <span>© 2026 Market 420 · Edición Navidad</span>
-        <a href={SITE} class="link font-semibold text-[var(--text)]">www.market420.cl</a>
-      </div>
-    </footer>
-    <KnitBand pattern="fairisle" stitch={12} />
-    <SmokeCanvas />
-
-    <script>
-      // ── CTA "Reservar": scroll suave al pase y foco en el primer campo ──
-      // El HTML del formulario llega renderizado desde el servidor, así que el input
-      // existe aunque la isla React aún no se haya hidratado.
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-      document.querySelectorAll<HTMLAnchorElement>("[data-reserve]").forEach((a) =>
-        a.addEventListener("click", (e) => {
-          const spot = document.querySelector<HTMLElement>("[data-pass-spot]");
-          const input = document.getElementById("f-nombre") as HTMLInputElement | null;
-          if (!spot || !input) return; // sin JS/isla: el ancla #entrada sigue funcionando
-          e.preventDefault();
-          history.replaceState(null, "", "#entrada");
-          const smooth = !reduce.matches;
-          spot.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" });
-          let done = false;
-          const land = () => {
-            if (done) return;
-            done = true;
-            input.focus({ preventScroll: true });
-            spot.classList.remove("is-arriving");
-            void spot.offsetWidth; // reinicia la animación si se pulsa dos veces
-            spot.classList.add("is-arriving");
-          };
-          if (!smooth) return land();
-          if ("onscrollend" in window) addEventListener("scrollend", land, { once: true });
-          setTimeout(land, 900); // respaldo: navegadores sin scrollend o sin scroll que hacer
-        }),
-      );
-
-      // ── Titular vivo: las letras cercanas al cursor se alzan como puntadas tensadas ──
-      const title = document.querySelector<HTMLElement>("[data-hero-title]");
-      const fine = matchMedia("(hover: hover) and (pointer: fine)");
-      if (title) {
-        const faces = [...title.querySelectorAll<HTMLElement>(".lt-face")];
-        // Activo sólo cuando terminó la entrada, para no pelear con ella.
-        setTimeout(() => title.classList.add("is-alive"), 1100);
-        let raf = 0;
-        let mx = 0;
-        let my = 0;
-        const apply = () => {
-          raf = 0;
-          for (const f of faces) {
-            const r = f.getBoundingClientRect();
-            const dx = mx - (r.left + r.width / 2);
-            const dy = my - (r.top + r.height / 2);
-            const k = Math.max(0, 1 - Math.hypot(dx, dy) / 240);
-            const e = k * k * (3 - 2 * k); // smoothstep: sin bordes duros
-            f.style.transform = e ? `translate3d(${(dx * 0.03 * e).toFixed(2)}px, ${(-0.07 * e).toFixed(3)}em, 0) rotate(${(dx * 0.012 * e).toFixed(2)}deg)` : "";
-          }
-        };
-        const hero = title.closest(".hero") as HTMLElement;
-        hero.addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse" || !fine.matches || reduce.matches || !title.classList.contains("is-alive")) return;
-          mx = e.clientX;
-          my = e.clientY;
-          if (!raf) raf = requestAnimationFrame(apply);
-        });
-        hero.addEventListener("pointerleave", () => faces.forEach((f) => (f.style.transform = "")));
-      }
-    </script>
   </body>
 </html>
-
-<style>
-  .poster {
-    overflow: hidden;
-    border-radius: 16px;
-    box-shadow:
-      0 2px 0 rgb(0 0 0 / 0.3),
-      0 34px 60px -28px rgb(0 0 0 / 0.85);
-    transition: transform 260ms var(--ease-out);
-  }
-  .poster--alt {
-    transform: rotate(2deg);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .poster:hover {
-      transform: rotate(1.5deg) scale(1.015);
-    }
-    .poster--alt:hover {
-      transform: rotate(0deg) scale(1.015);
-    }
-  }
-
-  /* Matriz con costuras: pespuntes entre celdas, no cajas */
-  .datos {
-    border: 2px dashed color-mix(in oklab, var(--text) 38%, transparent);
-    border-radius: 18px;
-    overflow: hidden;
-  }
-  .datos > div {
-    border-color: color-mix(in oklab, var(--text) 38%, transparent);
-    border-style: dashed;
-    border-width: 0;
-  }
-  .datos > div:not(:last-child) {
-    border-bottom-width: 2px;
-  }
-  .datos > div:nth-child(2n + 1) {
-    background-color: color-mix(in oklab, var(--panel) 65%, transparent);
-  }
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .datos > div:nth-child(odd) {
-      border-right-width: 2px;
-    }
-    .datos > div:nth-child(3) {
-      border-bottom-width: 0;
-    }
-  }
-  @media (min-width: 1024px) {
-    .datos > div {
-      border-bottom-width: 0 !important;
-    }
-    .datos > div:not(:last-child) {
-      border-right-width: 2px;
-    }
-  }
-
-  .link {
-    text-decoration: underline;
-    text-decoration-style: dashed;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 4px;
-    text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
-    transition: text-decoration-color 160ms ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .link:hover {
-      text-decoration-color: currentColor;
-    }
-  }
-</style>
