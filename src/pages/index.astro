@@ -96,13 +96,13 @@ const afterPoem = acc + 80;
         <!-- Manifiesto -->
         <section aria-labelledby="manifiesto" class="mt-16 sm:mt-20 md:mt-0">
           <h1 id="manifiesto" class="label enter" style="--d:160ms">Manifiesto</h1>
-          <div class="verso mt-6 grid grid-cols-1 gap-y-[1.32em] min-[420px]:grid-cols-[auto_auto] min-[420px]:justify-start min-[420px]:gap-x-9 sm:gap-x-16">
+          <div class="verso mt-6 grid grid-cols-[auto_auto] justify-start gap-x-5 sm:gap-x-16">
             {
               estrofas.map((e, j) => (
                 <p>
                   {e.map((v, i) => (
                     <>
-                      <span class="enter inline-block" style={`--d:${delays[j][i]}ms`}>
+                      <span class="enter inline-block whitespace-nowrap" style={`--d:${delays[j][i]}ms`}>
                         {v}
                       </span>
                       {i < e.length - 1 && <br />}

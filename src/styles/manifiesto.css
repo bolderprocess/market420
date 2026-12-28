@@ -218,9 +218,11 @@ body {
   }
 }
 
-/* Celular: manifiesto 4px más grande que la escala de escritorio. */
+/* Celular: manifiesto más grande que la escala de escritorio. */
 @media (max-width: 639px) {
   .verso {
-    font-size: calc(clamp(0.64rem, 2.45vw, 0.81rem) + 4px);
+    /* Lo más grande posible (hasta +4px) sin que las dos estrofas dejen de
+       caber lado a lado: ~23.8em es el ancho de ambas columnas de texto. */
+    font-size: min(calc(clamp(0.64rem, 2.45vw, 0.81rem) + 4px), calc((100vw - 48px - 20px - 6px) / 23.8));
   }
 }
